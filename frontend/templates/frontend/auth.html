@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+    
+    .auth-page-container {
+        min-height: 100vh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+        background: radial-gradient(circle at 10% 10%, rgba(10, 34, 95, 0.05) 0%, rgba(255, 255, 255, 1) 100%);
+        position: relative;
+    }
+
+    .auth-bg-car {
+        position: absolute;
+        top: 50%;
+        right: -10%;
+        transform: translateY(-50%);
+        width: 60%;
+        height: 80%;
+        object-fit: contain;
+        opacity: 0.8;
+        mask-image: linear-gradient(to left, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%);
+        pointer-events: none;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 440px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 2.5rem;
+        padding: 3rem;
+        box-shadow: 0 32px 64px -12px rgba(31, 38, 135, 0.1);
+        z-index: 10;
+        animation: cardAppear 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardAppear {
+        from { opacity: 0; transform: scale(0.95) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .auth-logo-bg {
+        width: 48px;
+        height: 48px;
+        background: #0A225F;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 8px 16px rgba(10, 34, 95, 0.2);
+    }
+
+    .auth-toggle {
+        display: flex;
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 1rem;
+        padding: 0.3rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .auth-toggle button {
+        flex: 1;
+        padding: 0.75rem;
+        border-radius: 0.8rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+    }
+
+    .auth-toggle button.active {
+        background: white;
+        color: #0A225F;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .auth-toggle button:not(.active) {
+        color: #64748B;
+    }
+
+    .input-auth {
+        background: white;
+        border: 1px solid #E2E8F0;
+        border-radius: 1rem;
+        padding: 1rem;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .input-auth:focus {
+        border-color: #0A225F;
+        box-shadow: 0 0 0 4px rgba(10, 34, 95, 0.05);
+        outline: none;
+    }
+
+    .label-auth {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.6rem;
+    }
+
+    .btn-auth {
+        background: #0A225F;
+        color: white;
+        width: 100%;
+        padding: 1rem;
+        border-radius: 1rem;
+        font-weight: 700;
+        margin-top: 1.5rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-auth:hover {
+        background: #1e3a8a;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(10, 34, 95, 0.2);
+    }
+
+    .footer-links {
+        margin-top: 2.5rem;
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        color: #94A3B8;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .footer-links a:hover {
+        color: #0A225F;
+    }
+    
+    .message-toast {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        z-index: 100;
+        padding: 1rem 2rem;
+        border-radius: 1rem;
+        font-weight: 600;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        animation: toastIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    @keyframes toastIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page-container">
+    <img src="{% static 'frontend/img/login_bg.png' %}" class="auth-bg-car animate-fade-in" alt="Car Background">
+    
+    <!-- Messages Display -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-toast {% if message.tags == 'error' %}bg-red-500 text-white{% else %}bg-[#10B981] text-white{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="flex flex-col items-center z-10">
+        <div class="auth-logo-bg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        </div>
+        <h1 class="text-4xl font-extrabold text-[#0A225F] mb-2 font-outfit">Precision Concierge</h1>
+        <p class="text-sm text-gray-400 font-medium mb-10">Welcome back to elite automotive care.</p>
+
+        <div class="auth-card">
+            <div class="auth-toggle" id="auth-toggle">
+                <button class="active" onclick="toggleAuth('login')">Login</button>
+                <button onclick="toggleAuth('signup')">Create Account</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" method="POST" action="{% url 'customer_login' %}" class="space-y-6">
+                {% csrf_token %}
+                <div>
+                   <label class="label-auth">Email Address</label>
+                   <input type="email" name="login_email" placeholder="name@example.com" class="input-auth" required>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                       <label class="label-auth mb-0">Password</label>
+                       <a href="{% url 'password_reset' %}" class="text-[0.65rem] font-bold text-blue-500 hover:text-blue-700">Forgot Password?</a>
+                    </div>
+                   <input type="password" name="login_password" placeholder="••••••••" class="input-auth" required>
+                </div>
+                <button type="submit" class="btn-auth">
+                    Sign In
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                </button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signup-form" method="POST" action="{% url 'customer_signup' %}" class="space-y-6 hidden">
+                {% csrf_token %}
+                <div>
+                   <label class="label-auth">Full Name</label>
+                   <input type="text" name="full_name" placeholder="Ahmed Khan" class="input-auth" required>
+                </div>
+                <div>
+                   <label class="label-auth">Email Address</label>
+                   <input type="email" name="email" placeholder="name@example.com" class="input-auth" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="label-auth">Password</label>
+                        <input type="password" name="password" placeholder="••••••••" class="input-auth" required>
+                    </div>
+                    <div>
+                        <label class="label-auth">Confirm</label>
+                        <input type="password" name="confirm_password" placeholder="••••••••" class="input-auth" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-auth">
+                    Get Started
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M5 13l4 4L19 7" /></svg>
+                </button>
+            </form>
+        </div>
+
+        <p class="mt-10 text-xs text-slate-400 font-medium">Need technical assistance? <a href="{% url 'help' %}" class="text-[#0A225F] font-bold">Contact Support</a></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleAuth(type) {
+        const toggleButtons = document.querySelectorAll('#auth-toggle button');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        
+        if (type === 'login') {
+            toggleButtons[0].classList.add('active');
+            toggleButtons[1].classList.remove('active');
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+        } else {
+            toggleButtons[0].classList.remove('active');
+            toggleButtons[1].classList.add('active');
+            loginForm.classList.add('hidden');
+            signupForm.classList.remove('hidden');
+        }
+    }
+
+    // Auto-hide messages after 5 seconds
+    setTimeout(() => {
+        const toasts = document.querySelectorAll('.message-toast');
+        toasts.forEach(t => t.style.display = 'none');
+    }, 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="bg-[#F8FAFC] py-20 px-4 md:px-12 animate-fade-in">
+    <!-- Header -->
+    <div class="max-w-7xl mx-auto text-center mb-16">
+        <h1 class="text-5xl font-extrabold text-[#0A225F] mb-6 font-outfit">Our Premium Services</h1>
+        <p class="text-lg text-slate-500 max-w-2xl mx-auto">
+            Experience the standard of precision maintenance and care with our certified service network across Pakistan.
+        </p>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+        
+        <!-- Card 1: Car Wash -->
+        <div class="card bg-white shadow-xl hover:shadow-2xl transition-all duration-300 rounded-[2.5rem] overflow-hidden group">
+            <figure class="h-64 relative">
+                <img src="https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&q=80&w=600" alt="Car Wash" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0A225F]/60 to-transparent"></div>
+                <div class="absolute bottom-6 left-8">
+                     <span class="badge badge-success text-white font-bold text-[10px] tracking-widest p-3 rounded-lg border-none">TOP RATED</span>
+                </div>
+            </figure>
+            <div class="card-body p-10">
+                <h3 class="card-title text-2xl font-bold text-[#0A225F] mb-2 font-outfit">Car Wash & Detailing</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-8">
+                    Eco-friendly pressure wash, interior detailing, and premium ceramic coating.
+                </p>
+                <div class="card-actions">
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary-custom w-full rounded-2xl h-14">Book Now</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Engine Repair -->
+        <div class="card bg-white shadow-xl hover:shadow-2xl transition-all duration-300 rounded-[2.5rem] overflow-hidden group">
+            <figure class="h-64 relative">
+                <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&q=80&w=600" alt="Engine Repair" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0A225F]/60 to-transparent"></div>
+            </figure>
+            <div class="card-body p-10">
+                <h3 class="card-title text-2xl font-bold text-[#0A225F] mb-2 font-outfit">Engine Diagnostics</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-8">
+                    Complete engine overhaul, timing belt replacement, and computerized testing.
+                </p>
+                <div class="card-actions">
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary-custom w-full rounded-2xl h-14">Book Now</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Bike Tuning -->
+        <div class="card bg-white shadow-xl hover:shadow-2xl transition-all duration-300 rounded-[2.5rem] overflow-hidden group">
+            <figure class="h-64 relative">
+                <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&q=80&w=600" alt="Bike Tuning" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0A225F]/60 to-transparent"></div>
+            </figure>
+            <div class="card-body p-10">
+                <h3 class="card-title text-2xl font-bold text-[#0A225F] mb-2 font-outfit">Bike Tuning</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-8">
+                    Precision tuning for high-performance bikes, chain cleaning, and oiling.
+                </p>
+                <div class="card-actions">
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary-custom w-full rounded-2xl h-14">Book Now</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 4: Denting & Painting -->
+        <div class="card bg-white shadow-xl hover:shadow-2xl transition-all duration-300 rounded-[2.5rem] overflow-hidden group">
+            <figure class="h-64 relative">
+                <img src="https://images.unsplash.com/photo-1621359900282-4554e015e727?auto=format&fit=crop&q=80&w=600" alt="Denting & Painting" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0A225F]/60 to-transparent"></div>
+            </figure>
+            <div class="card-body p-10">
+                <h3 class="card-title text-2xl font-bold text-[#0A225F] mb-2 font-outfit">Denting & Painting</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-8">
+                    Computerized color matching, paint protection, and dent removal.
+                </p>
+                <div class="card-actions">
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary-custom w-full rounded-2xl h-14">Book Now</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 5: Oil Change -->
+        <div class="card bg-white shadow-xl hover:shadow-2xl transition-all duration-300 rounded-[2.5rem] overflow-hidden group">
+            <figure class="h-64 relative">
+                <img src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&q=80&w=600" alt="Oil Change" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0A225F]/60 to-transparent"></div>
+                <div class="absolute bottom-6 left-8">
+                     <span class="badge bg-amber-400 text-white font-bold text-[10px] tracking-widest p-3 rounded-lg border-none">POPULAR</span>
+                </div>
+            </figure>
+            <div class="card-body p-10">
+                <h3 class="card-title text-2xl font-bold text-[#0A225F] mb-2 font-outfit">Oil Change</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-8">
+                    Quick synthetic oil change, filter replacement, and fluid inspection.
+                </p>
+                <div class="card-actions">
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary-custom w-full rounded-2xl h-14">Book Now</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

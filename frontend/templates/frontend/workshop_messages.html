@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-[#F9FBFF] py-16 px-4 md:px-12">
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6 animate-fade-in">
+            <div class="flex items-center gap-6">
+                <a href="{% url 'workshop_dashboard' %}" class="btn btn-ghost btn-circle bg-white shadow-sm hover:bg-blue-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#0A225F]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M15 19l-7-7 7-7" /></svg>
+                </a>
+                <div>
+                   <h1 class="text-4xl font-extrabold text-[#0A225F] font-outfit uppercase tracking-tighter">Partner Inbox</h1>
+                   <p class="text-slate-400 font-medium">Manage your active negotiations and job inquiries</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sessions List -->
+        <div class="bg-white rounded-[3rem] p-10 shadow-2xl border border-gray-100 animate-fade-in">
+            <div class="flex justify-between items-center mb-10 pb-4 border-b border-gray-50">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Active Chat Sessions</h3>
+                <span class="badge bg-blue-50 text-[#0A225F] border-none font-black text-[9px] px-4 py-3 rounded-lg">{{ sessions|length }} SESSIONS</span>
+            </div>
+
+            {% if sessions %}
+            <div class="space-y-4">
+                {% for session in sessions %}
+                <a href="{% url 'chat_room' session.request.id session.customer.id %}" class="flex flex-col md:flex-row items-center justify-between p-6 rounded-[2rem] bg-slate-50 hover:bg-blue-50 border border-transparent hover:border-blue-100 transition-all group relative overflow-hidden">
+                    {% if session.unread_count > 0 %}
+                    <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
+                    {% endif %}
+                    
+                    <div class="flex items-center gap-6 flex-1 w-full">
+                        <div class="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-xl font-bold text-[#0A225F] group-hover:scale-110 transition-transform">
+                            {{ session.customer.first_name|make_list|first|upper }}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-3">
+                                <h4 class="text-lg font-black text-[#0A225F] font-outfit">{{ session.customer.get_full_name|default:session.customer.username }}</h4>
+                                {% if session.unread_count > 0 %}
+                                    <span class="badge bg-red-500 text-white border-none text-[8px] font-black px-2">{{ session.unread_count }} NEW</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Regarding: <span class="text-[#0A225F]">{{ session.request.vehicle_name }}</span></p>
+                            <p class="text-xs text-slate-500 font-medium truncate max-w-[200px] sm:max-w-md italic">
+                                "{% if session.last_message %}{{ session.last_message.message_text }}{% else %}Start conversation...{% endif %}"
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="text-right mt-4 md:mt-0">
+                        <p class="text-[8px] font-black text-slate-300 uppercase tracking-widest mb-1">Last Interaction</p>
+                        <p class="text-[10px] font-black text-slate-600">{% if session.last_message %}{{ session.last_message.timestamp|date:"M d, H:i" }}{% else %}--:--{% endif %}</p>
+                        <div class="mt-2 text-blue-500 group-hover:translate-x-1 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="flex flex-col items-center justify-center py-20 text-center opacity-30 gap-6">
+                <img src="{% static 'frontend/img/dashboard_car.png' %}" class="w-48 grayscale">
+                <div class="max-w-xs">
+                    <h4 class="text-xl font-black text-[#0A225F] uppercase">No Active Conversations</h4>
+                    <p class="text-xs font-bold text-slate-400 mt-2">Browse the marketplace feed and message owners to begin negotiations.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

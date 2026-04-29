@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    .message-toast {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        z-index: 2000;
+        padding: 1rem 2rem;
+        border-radius: 1rem;
+        font-weight: 600;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        animation: toastIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    @keyframes toastIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="drawer lg:drawer-open">
+  <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+  <div class="drawer-content flex flex-col bg-[#F9FBFF]">
+    <!-- Top Nav -->
+    <div class="navbar bg-white border-b sticky top-0 z-[1001] px-6">
+      <div class="flex-none lg:hidden">
+        <label for="my-drawer" class="btn btn-square btn-ghost">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </label>
+      </div> 
+      <div class="flex-1">
+        <h2 class="text-xl font-bold font-outfit text-[#0A225F]">Hello, {{ user.first_name|default:user.username }}!</h2>
+        <span class="text-[10px] text-gray-400 ml-2">Monitor your vehicle service requests here.</span>
+      </div>
+      <div class="flex-none gap-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message-toast {% if message.tags == 'error' %}bg-red-500 text-white{% else %}bg-[#10B981] text-white{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <a href="{% url 'post_service_request' %}" class="btn btn-primary-custom btn-sm rounded-lg bg-[#0A225F] hover:bg-slate-900 border-none text-white px-6 hidden sm:flex">
+            Post New Repair Request
+        </a>
+
+        <!-- Profile Dropdown -->
+        <div class="dropdown dropdown-end text-right">
+          <label tabindex="0" class="btn btn-ghost btn-circle avatar border-white outline-none">
+            <div class="w-10 rounded-full border-2 border-white ring ring-[#0A225F] ring-offset-base-100 ring-offset-2">
+              <img src="https://i.pravatar.cc/100?u={{ user.username }}" />
+            </div>
+          </label>
+          <ul tabindex="0" class="mt-4 z-[1002] p-4 shadow-2xl menu menu-sm dropdown-content bg-white rounded-3xl w-60 border border-gray-100 animate-fade-in gap-1 text-left">
+            <li class="menu-title px-4 mb-2"><span class="text-[10px] uppercase font-bold text-gray-400">Account Settings</span></li>
+            <li><a href="{% url 'profile' %}" class="py-3 px-4 rounded-xl flex gap-3 text-slate-600 font-bold hover:bg-blue-50">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+               My Profile
+            </a></li>
+            <div class="divider my-1 opacity-50 px-4"></div>
+            <li><a href="{% url 'logout' %}" class="py-3 px-4 rounded-xl flex gap-3 text-red-500 font-bold hover:bg-red-50">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+               Logout
+            </a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Body -->
+    <div class="p-8 space-y-10">
+      
+      <!-- Quick Action for Mobile -->
+      <a href="{% url 'post_service_request' %}" class="btn btn-primary-custom w-full rounded-2xl h-14 bg-[#0A225F] border-none sm:hidden">
+          Post Repair Request
+      </a>
+
+      <!-- Requests Section -->
+      <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl overflow-hidden p-10 animate-fade-in">
+        <div class="flex justify-between items-center mb-10 pb-4 border-b border-gray-50">
+           <div>
+              <h3 class="text-2xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter">My Service Requests</h3>
+              <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Live status of your vehicle jobs</p>
+           </div>
+           <div class="flex items-center gap-2">
+              <span class="badge badge-success text-white font-bold p-3 text-[9px] uppercase">{{ requests.count }} ACTIVE</span>
+           </div>
+        </div>
+
+        {% if requests %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for req in requests %}
+            <div class="group bg-slate-50 rounded-[2rem] p-6 border border-transparent hover:border-[#0A225F] hover:bg-white transition-all shadow-sm hover:shadow-2xl">
+               <div class="flex justify-between items-start mb-6">
+                  <div class="w-12 h-12 rounded-2xl bg-white shadow-inner flex items-center justify-center">
+                     {% if req.image %}
+                        <div class="avatar h-12 w-12"><img src="{{ req.image.url }}" class="rounded-2xl" /></div>
+                     {% else %}
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" /></svg>
+                     {% endif %}
+                  </div>
+                  <span class="badge 
+                      {% if req.status == 'Pending' %}bg-orange-50 text-orange-500
+                      {% elif req.status == 'Accepted' or req.status == 'In Progress' %}bg-blue-50 text-blue-500
+                      {% elif req.status == 'Completed' %}bg-emerald-50 text-emerald-500
+                      {% elif req.status == 'Cancelled' %}bg-red-50 text-red-500
+                      {% else %}bg-slate-50 text-slate-500{% endif %} 
+                      border-none font-black text-[9px] uppercase tracking-widest px-3 py-2 rounded-lg">
+                      {{ req.status }}
+                  </span>
+                  {% if req.unread_count > 0 %}
+                    <span class="absolute -top-2 -right-2 badge bg-red-500 text-white border-none font-black text-[8px] p-2 h-6 w-6 rounded-full animate-bounce shadow-lg">
+                        {{ req.unread_count }}
+                    </span>
+                  {% endif %}
+               </div>
+               
+               <div class="space-y-2 mb-6">
+                  <h4 class="text-lg font-black text-[#0A225F] font-outfit">{{ req.vehicle_name }}</h4>
+                  <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">{{ req.problem_description }}</p>
+               </div>
+
+               <!-- Active Conversations List -->
+               {% if req.chat_partners %}
+               <div class="mb-6 pt-4 border-t border-slate-50">
+                   <p class="text-[8px] font-black text-slate-300 uppercase tracking-widest mb-3">Active Conversations</p>
+                   <div class="flex flex-wrap gap-2">
+                       {% for partner in req.chat_partners %}
+                       <a href="{% url 'chat_room' req.id partner.id %}" class="flex items-center gap-2 bg-white border border-slate-100 py-1.5 px-3 rounded-xl hover:bg-blue-50 transition-all group">
+                           <div class="w-4 h-4 bg-blue-100 rounded-md flex items-center justify-center text-[7px] font-bold text-[#0A225F] group-hover:bg-[#0A225F] group-hover:text-white transition-colors">
+                               {{ partner.username|make_list|first|upper }}
+                           </div>
+                           <span class="text-[9px] font-bold text-slate-600 truncate max-w-[80px]">
+                               {{ partner.workshop_profile.shop_name|default:partner.username }}
+                           </span>
+                       </a>
+                       {% endfor %}
+                   </div>
+               </div>
+               {% endif %}
+
+               <div class="flex justify-between items-center py-4 border-t border-slate-100 mt-6 relative">
+                  <div class="flex flex-col">
+                     <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Posted On</span>
+                     <span class="text-[10px] font-black text-slate-600">{{ req.created_at|date:"M d, Y" }}</span>
+                  </div>
+                  <div class="flex gap-2">
+                     {% if req.assigned_workshop %}
+                        <a href="{% url 'chat_room' req.id req.assigned_workshop.user.id %}" class="btn btn-xs bg-emerald-500 text-white border-none rounded-lg px-4 hover:scale-105">Open Primary Chat</a>
+                     {% else %}
+                        <button class="btn btn-xs bg-slate-100 text-slate-400 border-none rounded-lg px-4 cursor-default">Pending Assignment</button>
+                     {% endif %}
+                  </div>
+               </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="flex flex-col items-center justify-center py-20 text-center gap-6 opacity-30">
+           <img src="{% static 'frontend/img/dashboard_car.png' %}" class="w-48 grayscale">
+           <div class="max-w-xs">
+              <h4 class="text-xl font-black text-slate-400 uppercase">Your Workshop is Empty</h4>
+              <p class="text-xs text-slate-400 mt-2 font-bold leading-relaxed px-4">You haven't posted any service requests yet. Broadcast your first repair job to receive partner quotes.</p>
+           </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+    // Auto-hide messages
+    setTimeout(() => {
+        const toasts = document.querySelectorAll('.message-toast');
+        toasts.forEach(t => t.style.transition = 'opacity 0.5s ease');
+        toasts.forEach(t => t.style.opacity = '0');
+        setTimeout(() => toasts.forEach(t => t.style.display = 'none'), 500);
+    }, 5000);
+</script>
+{% endblock %}
+{% endblock %}

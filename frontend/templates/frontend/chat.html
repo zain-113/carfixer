@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-[#F9FBFF] py-12 px-4">
+    <div class="max-w-4xl mx-auto bg-white rounded-[3rem] shadow-2xl overflow-hidden flex flex-col h-[80vh] border border-gray-100 animate-fade-in">
+        
+        <!-- Chat Header -->
+        <div class="p-8 border-b border-gray-50 flex items-center justify-between bg-white z-10">
+            <div class="flex items-center gap-6">
+                <a href="{% if user.workshop_profile %}{% url 'workshop_dashboard' %}{% else %}{% url 'customer_dashboard' %}{% endif %}" class="btn btn-ghost btn-circle bg-gray-50 shadow-sm border-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#0A225F]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M15 19l-7-7 7-7" /></svg>
+                </a>
+                <div class="flex items-center gap-4">
+                   <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-[#0A225F] font-bold shadow-inner">
+                      {{ other_user.username|make_list|first|upper }}
+                   </div>
+                   <div>
+                       <h3 class="text-lg font-black text-[#0A225F] font-outfit uppercase tracking-tighter">{{ other_user.get_full_name|default:other_user.username }}</h3>
+                       <p class="text-[10px] text-emerald-500 font-bold uppercase tracking-widest flex items-center gap-1">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active Session for {{ service_request.vehicle_name }}
+                       </p>
+                   </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chat-box" class="flex-1 overflow-y-auto p-10 space-y-6 bg-slate-50/30 scroll-smooth">
+            {% if chat_messages %}
+                {% for msg in chat_messages %}
+                <div class="flex flex-col {% if msg.sender == user %}items-end{% else %}items-start{% endif %} animate-fade-in">
+                    <div class="max-w-[75%] px-6 py-4 rounded-[2rem] shadow-sm text-sm font-medium
+                        {% if msg.sender == user %}
+                           bg-[#0A225F] text-white rounded-tr-none
+                        {% else %}
+                           bg-white text-slate-600 rounded-tl-none border border-gray-100
+                        {% endif %}">
+                        {{ msg.message_text }}
+                    </div>
+                    <span class="text-[8px] font-bold text-slate-400 mt-2 px-2 uppercase tracking-widest">
+                        {{ msg.timestamp|date:"H:i" }}
+                    </span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="h-full flex flex-col items-center justify-center text-center opacity-30 gap-6">
+                    <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-[#0A225F]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-black text-[#0A225F] uppercase">Encryption Secure Chat</h4>
+                        <p class="text-xs font-bold text-[#0A225F] mt-1 uppercase tracking-widest">Send a message to initiate the negotiation</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Input Box -->
+        <div class="p-8 bg-white border-t border-gray-100">
+            <form method="POST" action="{% url 'send_chat' %}" class="flex gap-4">
+                {% csrf_token %}
+                <input type="hidden" name="request_id" value="{{ service_request.id }}">
+                <input type="hidden" name="receiver_id" value="{{ other_user.id }}">
+                <div class="flex-1 relative">
+                    <input type="text" name="message_text" placeholder="Type your negotiation message here..." class="input input-bordered w-full h-16 rounded-2xl bg-slate-50 border-none px-6 focus:ring-4 focus:ring-blue-100 transition-all font-medium" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn-primary-custom h-16 w-16 rounded-2xl bg-[#0A225F] hover:bg-slate-900 border-none text-white shadow-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Scroll to bottom on load
+    const chatBox = document.getElementById('chat-box');
+    chatBox.scrollTop = chatBox.scrollHeight;
+</script>
+{% endblock %}

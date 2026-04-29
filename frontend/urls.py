@@ -1,0 +1,32 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.landing_page, name='landing'),
+    path('login/', views.auth_page, name='login'),
+    path('services/', views.services_page, name='services'),
+    path('help/', views.help_page, name='help'),
+    path('profile/', views.profile_page, name='profile'),
+    path('profile/change-password/', views.change_password, name='change_password'),
+    path('workshop/profile/', views.workshop_profile_page, name='workshop_profile'),
+    path('workshop/profile/update/', views.workshop_profile_update, name='workshop_profile_update'),
+    path('workshop/messages/', views.workshop_messages_page, name='workshop_messages'),
+    path('workshop/jobs/', views.workshop_jobs_page, name='workshop_jobs'),
+    path('logout/', views.logout_user, name='logout'),
+    path('workshop/login/', views.workshop_auth_page, name='workshop_login'),
+    path('workshop/signup_process/', views.workshop_signup, name='workshop_signup_process'),
+    path('workshop/login_process/', views.workshop_login, name='workshop_login_process'),
+    path('customer/signup/', views.customer_signup, name='customer_signup'),
+    path('customer/login_process/', views.customer_login, name='customer_login'),
+    path('customer/post-request/', views.post_service_request, name='post_service_request'),
+    path('customer/dashboard/', views.customer_dashboard, name='customer_dashboard'),
+    path('workshop/dashboard/', views.workshop_dashboard, name='workshop_dashboard'),
+    path('chat/<int:request_id>/<int:other_user_id>/', views.chat_view, name='chat_room'),
+    path('send-message/', views.send_chat_message, name='send_chat'),
+    path('request/<int:request_id>/', views.service_request_detail, name='request_detail'),
+    path('accept-request/<int:request_id>/', views.accept_service_request, name='accept_request'),
+    path('workshop/complete-job/<int:request_id>/', views.complete_job, name='complete_job'),
+    path('workshop/earnings/', views.earnings_page, name='workshop_earnings'),
+    path('privacy/', views.privacy_policy, name='privacy'),
+    path('terms/', views.terms_of_service, name='terms'),
+]

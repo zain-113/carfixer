@@ -1,0 +1,283 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFixer - Precision Concierge</title>
+
+    <!-- Tailwind CSS & DaisyUI -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Orbitron:wght@700;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Leaflet.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary: #0A225F;
+            --secondary: #1E40AF;
+            --accent: #10B981;
+            --neutral: #3D4451;
+            --base-100: #F8FAFC;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--base-100);
+            color: #1E293B;
+        }
+
+        h1,
+        h2,
+        h3,
+        .font-outfit {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .btn-primary-custom {
+            background-color: var(--primary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(10, 34, 95, 0.2);
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-link {
+            position: relative;
+            font-weight: 500;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Animated Brand Style */
+        .brand-text {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, #0A225F 0%, #3B82F6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-container:hover .brand-text {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.5));
+        }
+
+        .brand-icon {
+            color: #3B82F6;
+            animation: vibrate 0.5s ease-in-out;
+        }
+
+        @keyframes vibrate {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .brand-pulse {
+            animation: logoPulse 3s infinite ease-in-out;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.02); }
+        }
+
+        .brand-floating {
+            animation: floating 3s infinite ease-in-out;
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <div class="navbar bg-white border-b sticky top-0 z-[1000] px-4 md:px-12">
+        <div class="navbar-start">
+            <a href="{% url 'landing' %}" class="brand-container group flex items-center brand-floating">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 brand-icon mr-2 group-hover:rotate-12 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+                </svg>
+                <span class="brand-text text-2xl font-black brand-pulse">CarFixer</span>
+            </a>
+        </div>
+
+        <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal px-1 gap-6 text-sm font-medium">
+                <li><a href="#" class="nav-link">How It Works</a></li>
+                <li><a href="{% url 'services' %}" class="nav-link text-gray-500">Our Services</a></li>
+                <li><a href="{% url 'workshop_login' %}" class="nav-link text-gray-500">Workshops</a></li>
+                <li><a href="{% url 'help' %}" class="nav-link text-gray-500">Help</a></li>
+            </ul>
+        </div>
+
+        <div class="navbar-end gap-3 text-left">
+            {% if user.is_authenticated %}
+            <!-- Global Notification Dropdown -->
+            <div class="dropdown dropdown-end">
+                <label tabindex="0" class="btn btn-ghost btn-circle btn-sm">
+                    <div class="indicator">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#0A225F]" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        {% if user.notifications.all.count > 0 %}
+                        <span class="badge badge-xs badge-error indicator-item ring-1 ring-white"></span>
+                        {% endif %}
+                    </div>
+                </label>
+                <ul tabindex="0"
+                    class="mt-4 z-[1002] p-4 shadow-2xl menu menu-sm dropdown-content bg-white rounded-3xl w-80 border border-gray-100 animate-fade-in gap-1">
+                    <li class="menu-title px-4 mb-2 flex flex-row justify-between items-center text-left">
+                        <span class="text-[10px] uppercase font-bold text-gray-400">Updates & Alerts</span>
+                    </li>
+                    {% for notification in user.notifications.all|dictsortreversed:"created_at"|slice:":5" %}
+                    <li><a
+                            class="py-3 px-4 rounded-xl flex flex-col items-start gap-1 hover:bg-blue-50 group {% if notification.is_read %}opacity-70{% endif %}">
+                            <p class="text-[11px] font-bold text-[#0A225F] leading-tight">{{ notification.message }}</p>
+                            <p class="text-[8px] text-gray-400 font-medium tracking-tight">{{
+                                notification.created_at|timesince }} ago</p>
+                        </a></li>
+                    {% empty %}
+                    <li class="px-4 py-8 text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                        Everything is up to date</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <a href="{% if user.workshop_profile %}{% url 'workshop_dashboard' %}{% else %}{% url 'customer_dashboard' %}{% endif %}"
+                class="btn btn-primary-custom btn-sm rounded-lg">My Dashboard</a>
+            <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm text-xs font-bold text-red-400">Exit</a>
+            {% else %}
+            <a href="{% url 'workshop_login' %}"
+                class="btn btn-outline btn-sm text-[#0A225F] rounded-lg hidden sm:flex">Join as Workshop</a>
+            <a href="{% url 'login' %}" class="btn btn-primary-custom btn-sm rounded-lg">Register as User</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t py-12 px-4 md:px-12">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="col-span-1">
+                <h2 class="text-2xl font-bold font-outfit text-[#0A225F] mb-4">CarFixer</h2>
+                <p class="text-gray-500 text-sm leading-relaxed">
+                    Pakistan's most trusted digital automotive service network connecting car owners with verified
+                    precision mechanics.
+                </p>
+                <div class="flex gap-4 mt-6">
+                    <div
+                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center cursor-pointer hover:bg-blue-50 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.332 3.608 1.308.975.975 1.245 2.242 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.063 1.366-.333 2.633-1.308 3.608-.975.975-2.242 1.245-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.063-2.633-.333-3.608-1.308-.975-.975-1.245-2.242-1.308-3.608-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.062-1.366.332-2.633 1.308-3.608.975-.975 2.242-1.245 3.608-1.308 1.266-.058 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.014-4.947.072-1.303.059-2.527.319-3.486 1.278-.959.959-1.219 2.183-1.278 3.486-.058 1.28-.072 1.688-.072 4.947s.014 3.667.072 4.947c.059 1.303.319 2.527 1.278 3.486.959.959 2.183 1.219 3.486 1.278 1.28.058 1.688.072 4.947.072s3.667-.014 4.947-.072c1.303-.059 2.527-.319 3.486-1.278.959-.959 1.219-2.183 1.278-3.486.058-1.28.072-1.688.072-4.947s-.014-3.667-.072-4.947c-.059-1.303-.319-2.527-1.278-3.486-.959-.959-2.183-1.219-3.486-1.278-1.28-.058-1.688-.072-4.947-.072z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 mb-6 uppercase tracking-wider text-xs">Platform</h3>
+                <ul class="space-y-4 text-sm text-gray-500">
+                    <li><a href="{% if user.is_authenticated %}{% if user.workshop_profile %}{% url 'workshop_dashboard' %}{% else %}{% url 'customer_dashboard' %}{% endif %}{% else %}{% url 'landing' %}{% endif %}" class="hover:text-[#0A225F]">Home</a></li>
+                    <li><a href="{% url 'services' %}" class="hover:text-[#0A225F]">Our Services</a></li>
+                    <li><a href="{% url 'workshop_login' %}" class="hover:text-[#0A225F]">Workshops</a></li>
+                    <li><a href="{% url 'help' %}" class="hover:text-[#0A225F]">Help</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 mb-6 uppercase tracking-wider text-xs">Legal</h3>
+                <ul class="space-y-4 text-sm text-gray-500">
+                    <li><a href="{% url 'terms' %}" class="hover:text-[#0A225F]">Terms of Service</a></li>
+                    <li><a href="{% url 'privacy' %}" class="hover:text-[#0A225F]">Privacy Policy</a></li>
+                    <li><a href="{% url 'workshop_login' %}" class="hover:text-[#0A225F]">Garage Partners</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 mb-6 uppercase tracking-wider text-xs">Support</h3>
+                <p class="text-sm text-gray-500 mb-4">Available 24/7 for breakdowns.</p>
+                <p class="text-xl font-bold text-[#0A225F] mb-6">+92 302 356 4429</p>
+                <a href="{% url 'help' %}" class="btn btn-primary-custom w-full btn-sm flex items-center justify-center">GET EMERGENCY HELP</a>
+            </div>
+        </div>
+        <div class="mt-16 pt-8 border-t text-center text-xs text-gray-400">
+            © 2024 CARFIXER PRECISION CONCIERGE. ALL RIGHTS RESERVED.
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

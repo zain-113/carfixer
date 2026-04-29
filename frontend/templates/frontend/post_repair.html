@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-[#F9FBFF] py-16 px-4 md:px-12">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center gap-6 mb-12 animate-fade-in">
+            <a href="{% url 'customer_dashboard' %}" class="btn btn-ghost btn-circle bg-white shadow-sm hover:bg-blue-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-[#0A225F]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M15 19l-7-7 7-7" /></svg>
+            </a>
+            <div>
+               <h1 class="text-4xl font-extrabold text-[#0A225F] font-outfit uppercase tracking-tighter">New Service Request</h1>
+               <p class="text-slate-400 font-medium">Describe your vehicle issue to receive competitive bids from certified workshops.</p>
+            </div>
+        </div>
+
+        <!-- Submission Form -->
+        <form method="POST" action="{% url 'post_service_request' %}" enctype="multipart/form-data" id="repair-form" class="bg-white rounded-[3rem] p-12 shadow-2xl border border-gray-100 space-y-12 animate-fade-in text-left">
+            {% csrf_token %}
+            <input type="hidden" name="latitude" id="id_lat">
+            <input type="hidden" name="longitude" id="id_lng">
+            
+            <div class="bg-blue-50/50 p-6 rounded-3xl border border-blue-100 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-[#0A225F]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-[#0A225F] uppercase tracking-widest">Job Location Detection</h4>
+                        <p class="text-[10px] text-slate-400 font-bold" id="location-text">Required to find nearby workshops within 15km.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="getLocation()" class="btn btn-sm rounded-xl bg-[#0A225F] text-white border-none px-6 h-10 hover:bg-slate-900 transition-all">
+                    Use My Current Location
+                </button>
+            </div>
+            
+            <!-- Step 1: Vehicle Identity -->
+            <div class="flex gap-8">
+               <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-blue-50 text-[#0A225F] items-center justify-center font-black text-lg">01</div>
+               <div class="flex-1">
+                  <h3 class="text-xl font-bold text-gray-800 mb-8 border-b border-gray-50 pb-4">Vehicle Specification</h3>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="form-control">
+                        <label class="label"><span class="label-text text-[10px] uppercase font-black text-slate-400 tracking-widest">Brand / Make</span></label>
+                        <select name="vehicle_brand" class="select select-bordered bg-slate-50 border-none rounded-2xl h-14 font-semibold text-[#0A225F]" required>
+                            <option value="Toyota">Toyota</option>
+                            <option value="Honda">Honda</option>
+                            <option value="Suzuki">Suzuki</option>
+                            <option value="Mercedes">Mercedes-Benz</option>
+                            <option value="BMW">BMW</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="label"><span class="label-text text-[10px] uppercase font-black text-slate-400 tracking-widest">Model & Year</span></label>
+                        <input type="text" name="vehicle_model" placeholder="e.g. Corolla 2022" class="input input-bordered bg-slate-50 border-none rounded-2xl h-14 font-semibold" required />
+                    </div>
+                  </div>
+               </div>
+            </div>
+
+            <!-- Step 2: Problem Analysis -->
+            <div class="flex gap-8">
+               <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-emerald-50 text-[#10B981] items-center justify-center font-black text-lg">02</div>
+               <div class="flex-1">
+                  <h3 class="text-xl font-bold text-gray-800 mb-6 border-b border-gray-50 pb-4">Problem Description</h3>
+                  <textarea name="problem_description" class="textarea textarea-bordered w-full bg-slate-50 border-none rounded-[2rem] p-6 min-h-[160px] focus:ring-4 focus:ring-blue-100 transition-all font-medium" placeholder="Please describe the symptoms, any unusual sounds, or specific repairs needed..." required></textarea>
+               </div>
+            </div>
+
+            <!-- Step 3: Media Proof -->
+            <div class="flex gap-8">
+               <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-orange-50 text-orange-500 items-center justify-center font-black text-lg">03</div>
+               <div class="flex-1">
+                  <h3 class="text-xl font-bold text-gray-800 mb-4 border-b border-gray-50 pb-4">Visual Evidence</h3>
+                  <p class="text-[10px] text-slate-400 mb-8 font-bold uppercase tracking-widest">Highly recommended for accurate quoting</p>
+                  
+                  <label class="w-full h-56 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center cursor-pointer hover:border-[#0A225F] hover:bg-white transition-all group overflow-hidden relative shadow-inner">
+                     <img id="upload-preview" src="" class="hidden w-full h-full object-cover">
+                     <div id="upload-placeholder" class="flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-300 group-hover:text-[#0A225F]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        </div>
+                        <span class="text-[10px] font-black text-slate-300 uppercase tracking-widest group-hover:text-[#0A225F]">Click to Browse Media</span>
+                     </div>
+                     <input type="file" name="vehicle_image" class="hidden" onchange="previewUpload(this)" />
+                  </label>
+               </div>
+            </div>
+
+            <div class="pt-6">
+                <button type="submit" class="btn btn-primary-custom w-full rounded-[2rem] h-16 text-lg bg-[#0A225F] hover:bg-slate-900 border-none shadow-xl transition-all hover:-translate-y-1">
+                    Broadcast Request to Workshop Network
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    function getLocation() {
+        const text = document.getElementById('location-text');
+        text.innerText = "Accessing Geolocation...";
+        
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                document.getElementById('id_lat').value = lat;
+                document.getElementById('id_lng').value = lng;
+                text.innerText = `Coordinates Linked: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                text.classList.replace('text-slate-400', 'text-emerald-500');
+            }, (err) => {
+                text.innerText = "Error: " + err.message;
+                text.classList.replace('text-slate-400', 'text-red-500');
+            });
+        } else {
+            text.innerText = "Geolocation not supported.";
+        }
+    }
+
+    function previewUpload(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('upload-preview').src = e.target.result;
+                document.getElementById('upload-preview').classList.remove('hidden');
+                document.getElementById('upload-placeholder').classList.add('hidden');
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}
+{% endblock %}

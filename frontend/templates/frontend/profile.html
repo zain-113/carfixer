@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    .message-toast {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        padding: 1rem 2rem;
+        border-radius: 1rem;
+        font-weight: 600;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        animation: toastIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    @keyframes toastIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#F8FAFC] py-16 px-4 md:px-12">
+    <!-- Messages Display -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-toast {% if message.tags == 'error' %}bg-red-500 text-white{% else %}bg-[#10B981] text-white{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="max-w-4xl mx-auto">
+        <div class="flex items-center gap-4 mb-12">
+            <a href="{% url 'customer_dashboard' %}" class="btn btn-ghost btn-circle">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M15 19l-7-7 7-7" /></svg>
+            </a>
+            <h1 class="text-4xl font-extrabold text-[#0A225F] font-outfit">My Profile & Settings</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Sidebar / Profile Card -->
+            <div class="lg:col-span-1 space-y-8">
+                <div class="bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl flex flex-col items-center">
+                    <div class="relative group cursor-pointer">
+                        <div class="w-40 h-40 rounded-full border-4 border-white ring-4 ring-[#0A225F]/5 overflow-hidden shadow-2xl transition-transform group-hover:scale-105">
+                            <img src="https://i.pravatar.cc/300?u={{ user.username }}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute bottom-2 right-2 bg-[#0A225F] text-white p-3 rounded-full shadow-lg border-2 border-white transition-all transform hover:scale-110">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        </div>
+                    </div>
+                    <div class="text-center mt-6">
+                        <h2 class="text-xl font-bold text-[#0A225F] font-outfit">{{ user.first_name|default:user.username }}</h2>
+                        <p class="text-[10px] font-bold text-[#10B981] uppercase tracking-widest mt-1">Premium Member</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Area -->
+            <div class="lg:col-span-2 space-y-8">
+                <div class="bg-white rounded-[2.5rem] p-12 border border-gray-100 shadow-xl space-y-10">
+                    <form method="POST" action="{% url 'profile' %}">
+                        {% csrf_token %}
+                        <h3 class="text-lg font-bold text-gray-800 mb-8 pb-4 border-b border-gray-50 uppercase tracking-widest text-[10px]">General Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="form-control">
+                                <label class="label"><span class="label-text-auth label-auth">Full Name</span></label>
+                                <input type="text" name="full_name" value="{{ user.first_name }}" class="input input-auth" required />
+                            </div>
+                            <div class="form-control">
+                                <label class="label"><span class="label-text-auth label-auth">Email Address</span></label>
+                                <input type="email" name="email" value="{{ user.email }}" class="input input-auth" required />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-full rounded-2xl h-14 text-sm">Update Basic Information</button>
+                    </form>
+
+                    <div class="divider"></div>
+
+                    <form method="POST" action="{% url 'change_password' %}">
+                        {% csrf_token %}
+                        <h3 class="text-lg font-bold text-gray-800 mb-8 pb-4 border-b border-gray-50 uppercase tracking-widest text-[10px]">Change Password</h3>
+                        <div class="space-y-6 mb-8">
+                            <div class="form-control">
+                                <label class="label"><span class="label-text-auth label-auth">Current Password</span></label>
+                                <input type="password" name="old_password" placeholder="••••••••" class="input input-auth" required />
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text-auth label-auth">New Password</span></label>
+                                    <input type="password" name="new_password1" placeholder="••••••••" class="input input-auth" required />
+                                </div>
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text-auth label-auth">Confirm New Password</span></label>
+                                    <input type="password" name="new_password2" placeholder="••••••••" class="input input-auth" required />
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-full rounded-2xl h-14 text-sm bg-slate-800 hover:bg-slate-900">Update Secure Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    // Auto-hide messages after 5 seconds
+    setTimeout(() => {
+        const toasts = document.querySelectorAll('.message-toast');
+        toasts.forEach(t => t.style.transition = 'opacity 0.5s ease');
+        toasts.forEach(t => t.style.opacity = '0');
+        setTimeout(() => toasts.forEach(t => t.style.display = 'none'), 500);
+    }, 5000);
+</script>
+{% endblock %}
+
+<style>
+    /* Reuse auth styles but defined here for safety */
+    .input-auth {
+        background: #F8FAFC !important;
+        border: 1.5px solid #F1F5F9 !important;
+        border-radius: 1rem !important;
+        padding: 1rem !important;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+        color: #0A225F;
+    }
+    .input-auth:focus {
+        border-color: #0A225F !important;
+        background: white !important;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(10, 34, 95, 0.05);
+    }
+    .label-auth {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 0.6rem;
+        display: block;
+    }
+</style>
+{% endblock %}

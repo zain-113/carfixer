@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center bg-[#F8FAFC] py-16 px-4">
+    <div class="max-w-xl w-full bg-white rounded-[3rem] p-12 shadow-2xl border border-gray-50 flex flex-col items-center animate-fade-in">
+        
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <div class="w-16 h-16 bg-blue-50 text-[#0A225F] rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-[#0A225F] font-outfit mb-2">How can we help?</h1>
+            <p class="text-slate-400 font-medium">Explain your issue and our support team will get back to you shortly.</p>
+        </div>
+
+        <!-- Form -->
+        <form class="w-full space-y-6" onsubmit="event.preventDefault(); alert('Message sent successfully!');">
+            <div class="form-control">
+                <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Your Email</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206" /></svg>
+                    </div>
+                    <input type="email" placeholder="name@example.com" class="input input-auth pl-10" required />
+                </div>
+            </div>
+
+            <div class="form-control">
+                <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Problem Description</span></label>
+                <textarea class="textarea textarea-bordered bg-gray-50 border-none rounded-2xl h-40 focus:bg-white w-full p-6 text-sm" placeholder="Tell us what's happening..." required></textarea>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" class="btn btn-primary-custom w-full rounded-2xl h-14 text-lg">Send Message</button>
+            </div>
+        </form>
+
+        <p class="mt-10 text-xs text-slate-400 font-medium">Need immediate Breakdown assistance? <a href="#" class="text-[#0A225F] font-bold">Call Emergency Support</a></p>
+    </div>
+</div>
+{% endblock %}
