@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AntiGravity Control Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+
+        .font-outfit {
+            font-family: 'Outfit', sans-serif;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-100 flex flex-col fixed h-full z-50">
+        <a href="{% url 'landing' %}" class="p-8 block hover:bg-slate-50 transition-all">
+            <h1 class="text-xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter">Control Center</h1>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">System Administrator</p>
+        </a>
+
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="{% url 'admin_dashboard' %}"
+                class="flex items-center gap-3 px-4 py-3 text-[#0A225F] bg-blue-50 rounded-2xl font-bold transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                Dashboard
+            </a>
+            <a href="/admin/auth/user/"
+                class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                Users
+            </a>
+            <a href="/admin/frontend/workshopprofile/"
+                class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                Workshops
+            </a>
+            <a href="{% url 'admin_service_requests' %}"
+                class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                Service Requests
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-gray-50 mt-auto">
+            <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-2xl">
+                <div class="w-10 h-10 rounded-full bg-slate-200 border-2 border-white shadow-sm overflow-hidden">
+                    <img src="https://i.pravatar.cc/100?u=admin" alt="Admin">
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-[#0A225F]">Admin User</p>
+                    <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">v2.4.0-stable</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 ml-64 p-12">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-12">
+            <div>
+                <h2 class="text-3xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter">AntiGravity
+                    Control Center</h2>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Operational Overview & System
+                    Health</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="{% url 'export_pdf_report' %}"
+                    class="px-6 py-3 bg-white border border-gray-100 rounded-xl text-xs font-bold text-[#0A225F] shadow-sm hover:shadow-md transition-all">Export
+                    PDF</a>
+                <a href="{% url 'export_system_report' %}"
+                    class="px-6 py-3 bg-[#0A225F] text-white rounded-xl text-xs font-bold shadow-lg hover:shadow-xl transition-all">System
+                    Report</a>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <!-- Card 1 -->
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-3 bg-blue-50 rounded-2xl text-[#0A225F]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-green-500 bg-green-50 px-2 py-1 rounded-lg">Live</span>
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Active Requests</p>
+                <h3 class="text-4xl font-black text-[#0A225F] font-outfit">{{ active_requests }}</h3>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-3 bg-indigo-50 rounded-2xl text-indigo-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-xs font-bold text-indigo-500 bg-indigo-50 px-2 py-1 rounded-lg">Global</span>
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Registered Users</p>
+                <h3 class="text-4xl font-black text-[#0A225F] font-outfit">{{ total_users }}</h3>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-3 bg-orange-50 rounded-2xl text-orange-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path
+                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-orange-500 bg-orange-50 px-2 py-1 rounded-lg">Network</span>
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Active Workshops</p>
+                <h3 class="text-4xl font-black text-[#0A225F] font-outfit">{{ active_workshops }}</h3>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl relative overflow-hidden group">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-3 bg-green-50 rounded-2xl text-green-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path
+                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-green-500 bg-green-50 px-2 py-1 rounded-lg">Monthly</span>
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Monthly Revenue</p>
+                <h3 class="text-4xl font-black text-[#0A225F] font-outfit">PKR {{ monthly_revenue|floatformat:0 }}</h3>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Recent Activity -->
+            <div class="lg:col-span-2 bg-white rounded-[2.5rem] border border-gray-100 shadow-xl p-10">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter">Recent Activity
+                    </h3>
+                </div>
+                <div class="space-y-6">
+                    {% for activity in recent_activity %}
+                    <div
+                        class="flex items-center gap-6 p-6 bg-slate-50 rounded-3xl border border-transparent hover:border-blue-100 hover:bg-white transition-all group">
+                        <div class="p-4 bg-white rounded-2xl shadow-sm group-hover:shadow-md transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path
+                                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 text-left">
+                            <p class="text-sm font-bold text-slate-700 leading-snug">{{ activity.message }}</p>
+                            <p class="text-[10px] text-slate-400 font-medium mt-1">{{ activity.created_at|timesince }}
+                                ago</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-center py-12 text-slate-400 font-bold uppercase text-[10px] tracking-widest">No
+                        Recent Logs</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Request Trends -->
+            <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl p-10">
+                <h3 class="text-xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter mb-8">Request Trends
+                </h3>
+                <div class="space-y-8">
+                    <div class="h-64">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    <div class="pt-8 border-t border-gray-50 space-y-4">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-medium text-slate-400 uppercase tracking-widest">Avg. Daily Load</span>
+                            <span class="font-black text-[#0A225F]">{{ avg_daily_load|floatformat:1 }} req/day</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-medium text-slate-400 uppercase tracking-widest">Success Rate</span>
+                            <span class="font-black text-green-500">99.2%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer
+            class="mt-20 pt-8 border-t border-gray-100 flex justify-between items-center text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+            <p>System Operational - v2.4.0-stable</p>
+            <div class="flex gap-6">
+                <p>&copy; AntiGravity 2026</p>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        const ctx = document.getElementById('trendChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: 'Service Requests',
+                    data: {{ chart_data|safe }},
+                    backgroundColor: '#0A225F',
+                    borderRadius: 10,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, display: false },
+                    x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 10 } } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

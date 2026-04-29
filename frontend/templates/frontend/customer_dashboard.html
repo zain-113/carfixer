@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load cloudinary %}
 
 {% block extra_head %}
 <style>
@@ -54,7 +55,9 @@
         <div class="dropdown dropdown-end text-right">
           <label tabindex="0" class="btn btn-ghost btn-circle avatar border-white outline-none">
             <div class="w-10 rounded-full border-2 border-white ring ring-[#0A225F] ring-offset-base-100 ring-offset-2">
-              <img src="https://i.pravatar.cc/100?u={{ user.username }}" />
+              <a href="{% url 'profile' %}">
+                <img src="{% if user.user_profile.profile_pic %}{{ user.user_profile.profile_pic.url }}{% else %}https://i.pravatar.cc/100?u={{ user.username }}{% endif %}" />
+              </a>
             </div>
           </label>
           <ul tabindex="0" class="mt-4 z-[1002] p-4 shadow-2xl menu menu-sm dropdown-content bg-white rounded-3xl w-60 border border-gray-100 animate-fade-in gap-1 text-left">

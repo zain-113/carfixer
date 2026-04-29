@@ -195,22 +195,19 @@
             </div>
 
             <!-- Admin Control Mockup -->
-            <div class="bg-[#2A3B8F] rounded-3xl p-8 shadow-xl text-white">
+            <div onclick="window.location.href='{% url 'admin_dashboard' %}'" class="bg-[#2A3B8F] rounded-3xl p-8 shadow-xl text-white cursor-pointer hover:bg-[#1E2B6B] transition-all group">
                 <div class="flex items-center gap-2 mb-6">
-                    <div class="w-6 h-6 rounded bg-[#10B981] flex items-center justify-center">
+                    <div class="w-6 h-6 rounded bg-[#10B981] flex items-center justify-center group-hover:scale-110 transition-transform">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
                     </div>
                     <h4 class="text-lg font-bold">Admin Control</h4>
                 </div>
                 <div class="space-y-3">
-                    <div class="bg-white/10 p-4 rounded-xl flex items-center justify-between cursor-pointer hover:bg-white/20 transition-all">
-                        <span class="text-sm font-medium">New Workshop Approval</span>
-                        <span class="badge badge-success text-[10px] text-white font-bold rounded-lg px-3">3 Pending</span>
+                    <div class="bg-white/10 p-4 rounded-xl flex items-center justify-between transition-all">
+                        <span class="text-sm font-medium">Access Control Center</span>
+                        <span class="badge badge-success text-[10px] text-white font-bold rounded-lg px-3">Authorized Only</span>
                     </div>
-                    <div class="bg-white/10 p-4 rounded-xl flex items-center justify-between cursor-pointer hover:bg-white/20 transition-all opacity-50">
-                        <span class="text-sm font-medium">Commission Management</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M7 20l4-16m2 16l4-16" /></svg>
-                    </div>
+                    <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest text-center mt-4">Click to open dashboard</p>
                 </div>
             </div>
         </div>

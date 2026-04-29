@@ -213,7 +213,7 @@
                 </ul>
             </div>
 
-            <a href="{% if user.workshop_profile %}{% url 'workshop_dashboard' %}{% else %}{% url 'customer_dashboard' %}{% endif %}"
+            <a href="{% if has_workshop_profile %}{% url 'workshop_dashboard' %}{% else %}{% url 'customer_dashboard' %}{% endif %}"
                 class="btn btn-primary-custom btn-sm rounded-lg">My Dashboard</a>
             <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm text-xs font-bold text-red-400">Exit</a>
             {% else %}

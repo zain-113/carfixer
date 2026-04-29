@@ -5,8 +5,9 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
-from .models import WorkshopProfile, ServiceRequest, Bid, ChatMessage, Notification
-from django.db.models import Sum, Q, Count
+from .models import WorkshopProfile, UserProfile, ServiceRequest, Bid, ChatMessage, Notification
+from django.db.models import Sum, Q, Count, Avg
+from django.contrib.admin.views.decorators import staff_member_required
 
 # Haversine Formula (Global Utility)
 def calculate_distance(lat1, lon1, lat2, lon2):
@@ -53,16 +54,28 @@ def customer_dashboard(request):
 
 @login_required(login_url='workshop_login')
 def workshop_dashboard(request):
-    if not hasattr(request.user, 'workshop_profile'): return redirect('workshop_login')
+    if not hasattr(request.user, 'workshop_profile'):
+        messages.error(request, "Access denied. Workshop profile missing.")
+        return redirect('workshop_login')
+        
     profile = request.user.workshop_profile
     all_pending = ServiceRequest.objects.filter(status='Pending').order_by('-created_at')
     nearby_requests = []
-    if profile.latitude and profile.longitude:
-        for req in all_pending:
-            if req.latitude and req.longitude:
-                dist = calculate_distance(profile.latitude, profile.longitude, req.latitude, req.longitude)
+    
+    for req in all_pending:
+        # If both have location, calculate distance
+        if profile.latitude and profile.longitude and req.latitude and req.longitude:
+            try:
+                dist = calculate_distance(float(profile.latitude), float(profile.longitude), float(req.latitude), float(req.longitude))
+                req.distance_to_workshop = round(dist, 1)
                 if dist <= 15.0:
-                    req.distance_to_workshop = round(dist, 1); nearby_requests.append(req)
+                    nearby_requests.append(req)
+            except Exception:
+                # Fallback: if distance calc fails, show it anyway
+                nearby_requests.append(req)
+        else:
+            # If any location is missing, show the request to all workshops
+            nearby_requests.append(req)
     
     # Dynamic Stats
     active_jobs_count = ServiceRequest.objects.filter(assigned_workshop=profile, status='Accepted').count()
@@ -129,18 +142,35 @@ def send_chat_message(request):
     return redirect('customer_dashboard')
 
 # Generic and inbox views
+@login_required(login_url='login')
 def workshop_messages_page(request): 
+    # Use login_url='workshop_login' if the user is a workshop
+    if hasattr(request.user, 'workshop_profile'):
+        login_redirect = 'workshop_login'
+    else:
+        login_redirect = 'login'
+        
     chats = ChatMessage.objects.filter(Q(sender=request.user) | Q(receiver=request.user)).values('service_request', 'sender', 'receiver').distinct()
     sessions = []; processed = set()
     for c in chats:
         other_user_id = c['receiver'] if c['sender'] == request.user.id else c['sender']
+        if not other_user_id: continue
         session_key = (c['service_request'], other_user_id)
         if session_key not in processed:
-            req = ServiceRequest.objects.get(id=c['service_request']); other_user = User.objects.get(id=other_user_id)
-            unread = ChatMessage.objects.filter(service_request=req, sender=other_user, receiver=request.user, is_read=False).count()
-            last_msg = ChatMessage.objects.filter(service_request=req).filter(Q(sender=request.user, receiver=other_user) | Q(sender=other_user, receiver=request.user)).order_by('-timestamp').first()
-            sessions.append({'request': req, 'customer': other_user, 'unread_count': unread, 'last_message': last_msg}); processed.add(session_key)
-    return render(request, 'frontend/workshop_messages.html', {'sessions': sessions})
+            try:
+                req = ServiceRequest.objects.get(id=c['service_request'])
+                other_user = User.objects.get(id=other_user_id)
+                unread = ChatMessage.objects.filter(service_request=req, sender=other_user, receiver=request.user, is_read=False).count()
+                last_msg = ChatMessage.objects.filter(service_request=req).filter(Q(sender=request.user, receiver=other_user) | Q(sender=other_user, receiver=request.user)).order_by('-timestamp').first()
+                sessions.append({'request': req, 'customer': other_user, 'unread_count': unread, 'last_message': last_msg})
+                processed.add(session_key)
+            except (ServiceRequest.DoesNotExist, User.DoesNotExist):
+                continue
+    
+    # If workshop, render workshop template, else customer could also have an inbox if we want
+    if hasattr(request.user, 'workshop_profile'):
+        return render(request, 'frontend/workshop_messages.html', {'sessions': sessions})
+    return render(request, 'frontend/workshop_messages.html', {'sessions': sessions}) # Reuse or change as needed
 
 @login_required
 def chat_view(request, request_id, other_user_id):
@@ -153,9 +183,24 @@ def chat_view(request, request_id, other_user_id):
 def logout_user(request): logout(request); return redirect('landing')
 @login_required(login_url='login')
 def profile_page(request):
+    user = request.user
+    profile, created = UserProfile.objects.get_or_create(user=user)
+    
     if request.method == 'POST':
-        user = request.user; user.first_name = request.POST.get('full_name'); user.email = request.POST.get('email'); user.save()
-        messages.success(request, "Profile updated!"); return redirect('profile')
+        user.first_name = request.POST.get('full_name')
+        user.email = request.POST.get('email')
+        user.save()
+        
+        profile.phone = request.POST.get('phone')
+        profile.address = request.POST.get('address')
+        
+        if request.FILES.get('profile_pic'):
+            profile.profile_pic = request.FILES.get('profile_pic')
+            
+        profile.save()
+        messages.success(request, "Profile updated!")
+        return redirect('profile')
+        
     return render(request, 'frontend/profile.html')
 
 @login_required(login_url='login')
@@ -194,10 +239,25 @@ def workshop_profile_update(request):
 @login_required(login_url='login')
 def post_service_request(request):
     if request.method == 'POST':
-        vehicle = request.POST.get('vehicle_brand'); model = request.POST.get('vehicle_model')
-        problem = request.POST.get('problem_description'); image = request.FILES.get('vehicle_image')
-        lat = request.POST.get('latitude'); lng = request.POST.get('longitude')
-        ServiceRequest.objects.create(customer=request.user, vehicle_name=f"{vehicle} {model}", problem_description=problem, image=image, latitude=lat, longitude=lng)
+        vehicle = request.POST.get('vehicle_brand')
+        model = request.POST.get('vehicle_model')
+        problem = request.POST.get('problem_description')
+        image = request.FILES.get('vehicle_image')
+        lat = request.POST.get('latitude')
+        lng = request.POST.get('longitude')
+        
+        # Convert coordinates safely
+        lat_val = float(lat) if lat and lat.strip() else None
+        lng_val = float(lng) if lng and lng.strip() else None
+        
+        ServiceRequest.objects.create(
+            customer=request.user, 
+            vehicle_name=f"{vehicle} {model}", 
+            problem_description=problem, 
+            image=image, 
+            latitude=lat_val, 
+            longitude=lng_val
+        )
         messages.success(request, "Posted successfully!"); return redirect('customer_dashboard')
     return render(request, 'frontend/post_repair.html')
 
@@ -256,3 +316,157 @@ def earnings_page(request):
 
 def privacy_policy(request): return render(request, 'frontend/privacy.html')
 def terms_of_service(request): return render(request, 'frontend/terms.html')
+
+import csv
+from datetime import datetime, timedelta
+from django.utils import timezone
+from django.http import HttpResponse
+from xhtml2pdf import pisa
+from django.template.loader import get_template
+
+@staff_member_required
+def admin_dashboard(request):
+    # Stats
+    active_requests = ServiceRequest.objects.exclude(status='Completed').count()
+    total_users = User.objects.count()
+    active_workshops = WorkshopProfile.objects.count()
+    
+    # Monthly Revenue (Approved payments in current month)
+    today = timezone.now()
+    start_of_month = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    monthly_revenue = ServiceRequest.objects.filter(
+        payment_status='Approved', 
+        created_at__gte=start_of_month
+    ).aggregate(Sum('final_price'))['final_price__sum'] or 0
+    
+    # Recent Activity (Latest notifications/logs)
+    recent_activity = Notification.objects.all().order_by('-created_at')[:8]
+    
+    # Trend Data (Last 7 Days)
+    labels = []
+    data = []
+    for i in range(6, -1, -1):
+        day = today - timedelta(days=i)
+        labels.append(day.strftime('%a'))
+        count = ServiceRequest.objects.filter(created_at__date=day.date()).count()
+        data.append(count)
+        
+    avg_daily_load = sum(data) / 7 if data else 0
+        
+    return render(request, 'frontend/admin_dashboard.html', {
+        'active_requests': active_requests, 
+        'total_users': total_users,
+        'active_workshops': active_workshops, 
+        'monthly_revenue': monthly_revenue,
+        'recent_activity': recent_activity,
+        'chart_labels': labels,
+        'chart_data': data,
+        'avg_daily_load': avg_daily_load
+    })
+
+@staff_member_required
+def export_pdf_report(request):
+    active_requests = ServiceRequest.objects.exclude(status='Completed').count()
+    total_users = User.objects.count()
+    active_workshops = WorkshopProfile.objects.count()
+    revenue = ServiceRequest.objects.filter(payment_status='Approved').aggregate(Sum('final_price'))['final_price__sum'] or 0
+    
+    template_path = 'frontend/admin_dashboard.html' # Or a specific report template
+    context = {
+        'active_requests': active_requests,
+        'total_users': total_users,
+        'active_workshops': active_workshops,
+        'monthly_revenue': revenue,
+        'report_date': datetime.now()
+    }
+    
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = 'attachment; filename="carfixer_system_report.pdf"'
+    
+    template = get_template(template_path)
+    html = template.render(context)
+    
+    pisa_status = pisa.CreatePDF(html, dest=response)
+    if pisa_status.err:
+        return HttpResponse('We had some errors <pre>' + html + '</pre>')
+    return response
+
+@staff_member_required
+def export_system_report(request):
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="carfixer_operational_report.csv"'
+    
+    writer = csv.writer(response)
+    writer.writerow(['ID', 'Vehicle', 'Customer', 'Workshop', 'Status', 'Price', 'Payment', 'Date'])
+    
+    requests = ServiceRequest.objects.all().order_by('-created_at')
+    for req in requests:
+        writer.writerow([
+            req.id, 
+            req.vehicle_name, 
+            req.customer.email, 
+            req.assigned_workshop.shop_name if req.assigned_workshop else 'N/A', 
+            req.status, 
+            req.final_price or 0, 
+            req.payment_status, 
+            req.created_at.strftime('%Y-%m-%d %H:%M')
+        ])
+        
+    return response
+
+@staff_member_required
+def admin_service_requests(request):
+    status_filter = request.GET.get('status')
+    workshop_filter = request.GET.get('workshop')
+    
+    requests = ServiceRequest.objects.all().order_by('-created_at')
+    
+    if status_filter:
+        requests = requests.filter(status=status_filter)
+    if workshop_filter:
+        requests = requests.filter(assigned_workshop_id=workshop_filter)
+        
+    workshops = WorkshopProfile.objects.all()
+    return render(request, 'frontend/admin_service_requests.html', {
+        'requests': requests, 
+        'workshops': workshops,
+        'selected_status': status_filter,
+        'selected_workshop': workshop_filter
+    })
+
+@staff_member_required
+def admin_approve_payment(request, request_id):
+    if request.method == 'POST':
+        service_request = get_object_or_404(ServiceRequest, id=request_id)
+        service_request.payment_status = 'Approved'
+        service_request.save()
+        messages.success(request, f"Payment for {service_request.vehicle_name} approved!")
+    return redirect('admin_service_requests')
+
+@staff_member_required
+def admin_assign_workshop(request, request_id):
+    if request.method == 'POST':
+        workshop_id = request.POST.get('workshop_id')
+        service_request = get_object_or_404(ServiceRequest, id=request_id)
+        workshop = get_object_or_404(WorkshopProfile, id=workshop_id)
+        
+        service_request.assigned_workshop = workshop
+        if service_request.status == 'Pending':
+            service_request.status = 'Accepted'
+        service_request.save()
+        
+        Notification.objects.create(
+            user=service_request.customer,
+            message=f"Admin assigned {workshop.shop_name} to your request for {service_request.vehicle_name}."
+        )
+        messages.success(request, f"Workshop {workshop.shop_name} assigned to {service_request.vehicle_name}!")
+    return redirect('admin_service_requests')
+
+@staff_member_required
+def admin_delete_request(request, request_id):
+    if request.method == 'POST':
+        service_request = get_object_or_404(ServiceRequest, id=request_id)
+        vehicle = service_request.vehicle_name
+        service_request.delete()
+        messages.success(request, f"Service request for {vehicle} deleted successfully.")
+    return redirect('admin_service_requests')

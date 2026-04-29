@@ -1,5 +1,15 @@
 from django.db import models
 from django.contrib.auth.models import User
+from cloudinary.models import CloudinaryField
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='user_profile')
+    profile_pic = CloudinaryField('image', folder='carfixer_media', null=True, blank=True)
+    phone = models.CharField(max_length=15, null=True, blank=True)
+    address = models.TextField(null=True, blank=True)
+    
+    def __str__(self):
+        return self.user.username
 
 class WorkshopProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='workshop_profile')
@@ -14,10 +24,10 @@ class WorkshopProfile(models.Model):
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
     
-    profile_pic = models.ImageField(upload_to='workshop/profiles/', null=True, blank=True)
-    shop_photo_1 = models.ImageField(upload_to='workshop/gallery/', null=True, blank=True)
-    shop_photo_2 = models.ImageField(upload_to='workshop/gallery/', null=True, blank=True)
-    shop_photo_3 = models.ImageField(upload_to='workshop/gallery/', null=True, blank=True)
+    profile_pic = CloudinaryField('image', folder='carfixer_media', null=True, blank=True)
+    shop_photo_1 = CloudinaryField('image', folder='carfixer_media', null=True, blank=True)
+    shop_photo_2 = CloudinaryField('image', folder='carfixer_media', null=True, blank=True)
+    shop_photo_3 = CloudinaryField('image', folder='carfixer_media', null=True, blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -33,11 +43,16 @@ class ServiceRequest(models.Model):
         ('Completed', 'Completed'),
         ('Cancelled', 'Cancelled'),
     ]
+    PAYMENT_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Approved', 'Approved'),
+    ]
     customer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='service_requests')
     vehicle_name = models.CharField(max_length=255)
     problem_description = models.TextField()
-    image = models.ImageField(upload_to='requests/', null=True, blank=True)
+    image = CloudinaryField('image', folder='carfixer_media', null=True, blank=True)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='Pending')
+    payment_status = models.CharField(max_length=20, choices=PAYMENT_CHOICES, default='Pending')
     
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)

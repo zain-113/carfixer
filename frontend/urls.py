@@ -29,4 +29,13 @@ urlpatterns = [
     path('workshop/earnings/', views.earnings_page, name='workshop_earnings'),
     path('privacy/', views.privacy_policy, name='privacy'),
     path('terms/', views.terms_of_service, name='terms'),
+    
+    # Custom Admin Control Center
+    path('control-center/', views.admin_dashboard, name='admin_dashboard'),
+    path('control-center/service-requests/', views.admin_service_requests, name='admin_service_requests'),
+    path('control-center/approve-payment/<int:request_id>/', views.admin_approve_payment, name='admin_approve_payment'),
+    path('control-center/assign-workshop/<int:request_id>/', views.admin_assign_workshop, name='admin_assign_workshop'),
+    path('control-center/delete-request/<int:request_id>/', views.admin_delete_request, name='admin_delete_request'),
+    path('control-center/export-pdf/', views.export_pdf_report, name='export_pdf_report'),
+    path('control-center/export-report/', views.export_system_report, name='export_system_report'),
 ]

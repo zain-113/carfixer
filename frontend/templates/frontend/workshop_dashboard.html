@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load cloudinary %}
 
 {% block content %}
 <div class="drawer lg:drawer-open">
@@ -116,7 +117,7 @@
            <div class="flex justify-between items-center mb-6">
               <h3 class="text-2xl font-bold font-outfit text-[#0A225F]">New Service Requests</h3>
               <div class="flex gap-2">
-                 <span class="badge badge-lg bg-green-100 border-none text-[10px] font-bold text-green-600 rounded-lg px-4 uppercase">{{ requests.count }} Available</span>
+                 <span class="badge badge-lg bg-green-100 border-none text-[10px] font-bold text-green-600 rounded-lg px-4 uppercase">{{ requests|length }} Available</span>
                  <span class="badge badge-lg bg-[#0A225F]/10 border-none text-[10px] font-bold text-[#0A225F] rounded-lg px-4">All Makes</span>
               </div>
            </div>
@@ -279,7 +280,9 @@
         <div class="dropdown dropdown-right">
           <label tabindex="0" class="btn btn-ghost btn-circle avatar border-white outline-none">
             <div class="w-12 h-12 rounded-2xl border-2 border-white ring ring-[#10B981] ring-offset-base-100 ring-offset-2 overflow-hidden">
-              <img src="{% if profile.profile_pic %}{{ profile.profile_pic.url }}{% else %}https://i.pravatar.cc/100?u={{ profile.shop_name }}{% endif %}" />
+              <a href="{% url 'workshop_profile' %}">
+                <img src="{% if profile.profile_pic %}{{ profile.profile_pic.url }}{% else %}https://i.pravatar.cc/100?u={{ profile.shop_name }}{% endif %}" />
+              </a>
             </div>
           </label>
           <ul tabindex="0" class="ml-4 z-[1002] p-4 shadow-2xl menu menu-sm dropdown-content bg-white rounded-3xl w-64 border border-gray-100 animate-fade-in gap-1">

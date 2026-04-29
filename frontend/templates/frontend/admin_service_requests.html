@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Requests | Control Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
+        .font-outfit { font-family: 'Outfit', sans-serif; }
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Sidebar (Same as Dashboard) -->
+    <aside class="w-64 bg-white border-r border-gray-100 flex flex-col fixed h-full z-50">
+        <a href="{% url 'landing' %}" class="p-8 block hover:bg-slate-50 transition-all">
+            <h1 class="text-xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter">Control Center</h1>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">System Administrator</p>
+        </a>
+
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                Dashboard
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                Users
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                Workshops
+            </a>
+            <a href="{% url 'admin_service_requests' %}" class="flex items-center gap-3 px-4 py-3 text-[#0A225F] bg-blue-50 rounded-2xl font-bold transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                Service Requests
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                Analytics
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                Settings
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-gray-50 mt-auto">
+            <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-2xl">
+                <div class="w-10 h-10 rounded-full bg-slate-200 border-2 border-white shadow-sm overflow-hidden">
+                    <img src="https://i.pravatar.cc/100?u=admin" alt="Admin">
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-[#0A225F]">Admin User</p>
+                    <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">v2.4.0-stable</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 ml-64 p-12">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-12">
+            <div>
+                <h2 class="text-3xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter">Service Requests</h2>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Manage and monitor active vehicle servicing workflows.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="px-6 py-3 bg-white border border-gray-100 rounded-xl text-xs font-bold text-[#0A225F] shadow-sm hover:shadow-md transition-all">Export Data</button>
+                <button class="px-6 py-3 bg-[#0A225F] text-white rounded-xl text-xs font-bold shadow-lg hover:shadow-xl transition-all">+ New Request</button>
+            </div>
+        </header>
+
+        <!-- Filters Section -->
+        <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl mb-8">
+            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+                <div class="form-control">
+                    <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Status</span></label>
+                    <select name="status" class="select select-bordered bg-gray-50 border-none rounded-xl focus:bg-white transition-all text-xs font-bold text-[#0A225F]">
+                        <option value="">All Statuses</option>
+                        <option value="Pending" {% if selected_status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Accepted" {% if selected_status == 'Accepted' %}selected{% endif %}>Accepted</option>
+                        <option value="In Progress" {% if selected_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                        <option value="Completed" {% if selected_status == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                </div>
+                <div class="form-control">
+                    <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Workshop</span></label>
+                    <select name="workshop" class="select select-bordered bg-gray-50 border-none rounded-xl focus:bg-white transition-all text-xs font-bold text-[#0A225F]">
+                        <option value="">All Workshops</option>
+                        {% for ws in workshops %}
+                        <option value="{{ ws.id }}" {% if selected_workshop == ws.id|stringformat:"s" %}selected{% endif %}>{{ ws.shop_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-control">
+                    <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Date Range</span></label>
+                    <input type="date" class="input input-bordered bg-gray-50 border-none rounded-xl focus:bg-white transition-all text-xs font-bold text-[#0A225F]" />
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 bg-[#0A225F] text-white py-3 rounded-xl text-xs font-bold shadow-md">Apply Filters</button>
+                    <a href="?" class="px-4 py-3 bg-slate-100 text-slate-400 rounded-xl text-xs font-bold hover:bg-slate-200 transition-all text-center">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        {% if messages %}
+        <div class="mb-8 space-y-2">
+            {% for message in messages %}
+            <div class="p-4 rounded-2xl {% if message.tags == 'success' %}bg-green-50 text-green-600{% else %}bg-red-50 text-red-600{% endif %} text-xs font-bold flex justify-between items-center animate-fade-in">
+                {{ message }}
+                <button onclick="this.parentElement.remove()" class="opacity-50 hover:opacity-100">✕</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Table Section -->
+        <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl overflow-hidden animate-fade-in">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[1000px]">
+                    <thead>
+                        <tr class="bg-slate-50/50 border-b border-gray-50">
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Vehicle</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Customer</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Workshop</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Payment</th>
+                            <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for req in requests %}
+                        <tr class="hover:bg-slate-50/50 transition-all group">
+                            <td class="p-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-16 h-12 rounded-xl bg-slate-100 overflow-hidden border border-gray-100 shadow-sm">
+                                        {% if req.image %}
+                                        <img src="{{ req.image.url }}" class="w-full h-full object-cover">
+                                        {% else %}
+                                        <div class="w-full h-full flex items-center justify-center text-[8px] font-bold text-slate-300 uppercase">No Image</div>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-black text-[#0A225F] leading-tight">{{ req.vehicle_name }}</p>
+                                        <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">ID: #SR-{{ req.id }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-6">
+                                <p class="text-sm font-bold text-slate-700">{{ req.customer.first_name|default:req.customer.username }}</p>
+                                <p class="text-[10px] text-slate-400">{{ req.customer.email }}</p>
+                            </td>
+                            <td class="p-6">
+                                <form action="{% url 'admin_assign_workshop' req.id %}" method="POST" class="flex items-center gap-2">
+                                    {% csrf_token %}
+                                    <select name="workshop_id" class="select select-xs bg-slate-50 border-none rounded-lg text-[10px] font-bold text-[#0A225F] focus:bg-white" onchange="this.form.submit()">
+                                        <option value="">Select Workshop</option>
+                                        {% for ws in workshops %}
+                                        <option value="{{ ws.id }}" {% if req.assigned_workshop_id == ws.id %}selected{% endif %}>{{ ws.shop_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="p-6 text-center">
+                                <span class="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest 
+                                    {% if req.status == 'Completed' %}bg-green-50 text-green-500
+                                    {% elif req.status == 'In Progress' %}bg-blue-50 text-blue-500
+                                    {% elif req.status == 'Accepted' %}bg-indigo-50 text-indigo-500
+                                    {% else %}bg-orange-50 text-orange-500{% endif %}">
+                                    {{ req.status }}
+                                </span>
+                            </td>
+                            <td class="p-6 text-center">
+                                {% if req.payment_status == 'Approved' %}
+                                <span class="px-3 py-1 bg-green-50 text-green-500 rounded-full text-[9px] font-black uppercase tracking-widest">Approved</span>
+                                {% else %}
+                                <form action="{% url 'admin_approve_payment' req.id %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-3 py-1 bg-orange-50 text-orange-500 hover:bg-orange-100 rounded-full text-[9px] font-black uppercase tracking-widest transition-all">Pending</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                            <td class="p-6 text-right">
+                                <div class="flex justify-end gap-2">
+                                    <a href="{% url 'request_detail' req.id %}" class="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-[#0A225F] hover:text-white transition-all shadow-sm">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                    </a>
+                                    <form action="{% url 'admin_delete_request' req.id %}" method="POST" onsubmit="return confirm('Delete this request?')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="p-2 bg-slate-100 text-slate-400 rounded-lg hover:bg-red-500 hover:text-white transition-all shadow-sm">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination Shorthand -->
+            <div class="p-8 bg-slate-50/50 flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                <p>Showing {{ requests.count }} requests found</p>
+            </div>
+        </div>
+
+        <footer class="mt-20 pt-8 border-t border-gray-100 flex justify-between items-center text-[10px] font-bold text-slate-300 uppercase tracking-widest">
+            <p>System Operational - v2.4.0-stable</p>
+            <div class="flex gap-6">
+                <p>&copy; AntiGravity 2026</p>
+            </div>
+        </footer>
+    </main>
+
+</body>
+</html>
