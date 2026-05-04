@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFixer Users | Control Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; margin: 0; }
+        .font-outfit { font-family: 'Outfit', sans-serif; }
+        .dashboard-container { display: flex; flex-direction: row; min-height: 100vh; }
+        .sidebar { width: 260px; height: 100vh; background-color: white; border-right: 1px solid #F1F5F9; position: fixed; left: 0; top: 0; z-index: 50; display: flex; flex-direction: column; }
+        .main-content { flex-grow: 1; margin-left: 260px; padding: 48px; width: calc(100% - 260px); }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="p-8">
+                <a href="{% url 'landing' %}" class="block hover:opacity-80 transition-all">
+                    <h1 class="text-xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter">CarFixer</h1>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Control Center</p>
+                </a>
+            </div>
+
+            <nav class="flex-1 px-4 space-y-2">
+                <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                    Dashboard
+                </a>
+                <a href="{% url 'admin_workshops' %}" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                    Partners
+                </a>
+                <a href="{% url 'admin_users' %}" class="flex items-center gap-3 px-4 py-3 text-[#0A225F] bg-blue-50 rounded-2xl font-bold transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                    Users
+                </a>
+                <a href="{% url 'admin_service_requests' %}" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-[#0A225F] hover:bg-slate-50 rounded-2xl font-medium transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                    Requests
+                </a>
+            </nav>
+
+            <div class="p-6 border-t border-gray-50">
+                <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-2xl">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-[#0A225F] font-bold text-xs">AD</div>
+                    <div>
+                        <p class="text-[10px] font-bold text-[#0A225F]">System Admin</p>
+                        <p class="text-[8px] font-bold text-slate-400 uppercase tracking-widest">v2.4.0 Stable</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+                <div>
+                    <h2 class="text-3xl font-black text-[#0A225F] font-outfit uppercase tracking-tighter">User Management / Overview</h2>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Manage platform community and access logs</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <form method="GET" class="flex items-center gap-2">
+                        <input type="text" name="search" placeholder="Search users..." value="{{ search_query }}" class="px-4 py-3 bg-white border border-gray-100 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all shadow-sm">
+                        <button type="submit" class="px-6 py-3 bg-slate-100 text-[#0A225F] rounded-xl text-xs font-bold hover:bg-slate-200 transition-all">Search</button>
+                    </form>
+                    <button onclick="add_user_modal.showModal()" class="px-6 py-3 bg-[#0A225F] text-white rounded-xl text-xs font-bold shadow-lg hover:shadow-xl transition-all">Add New User</button>
+                </div>
+            </header>
+
+            {% if messages %}
+            <div class="mb-8 space-y-2">
+                {% for message in messages %}
+                <div class="p-4 rounded-2xl {% if message.tags == 'success' %}bg-green-50 text-green-700{% else %}bg-red-50 text-red-700{% endif %} font-bold text-xs">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="bg-white rounded-[2.5rem] shadow-xl border border-gray-100 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 border-b border-gray-100">
+                        <tr>
+                            <th class="px-8 py-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">User Identity</th>
+                            <th class="px-8 py-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Email Address</th>
+                            <th class="px-8 py-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Role / Status</th>
+                            <th class="px-8 py-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Management</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for user in users %}
+                        <tr class="hover:bg-slate-50/50 transition-all {% if forloop.counter|divisibleby:2 %}bg-slate-50/20{% endif %}">
+                            <td class="px-8 py-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-[#0A225F] font-bold text-[10px]">
+                                        {{ user.username|slice:":1"|upper }}
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-[#0A225F]">{{ user.username }}</p>
+                                        <p class="text-[10px] text-slate-400">Joined {{ user.date_joined|date:"M Y" }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-6 text-xs font-medium text-slate-600">{{ user.email }}</td>
+                            <td class="px-8 py-6">
+                                <div class="flex gap-2">
+                                    {% if user.is_staff %}
+                                    <span class="px-2 py-1 bg-purple-50 text-purple-600 rounded-lg text-[8px] font-bold uppercase tracking-widest">Admin</span>
+                                    {% elif user.workshop_profile %}
+                                    <span class="px-2 py-1 bg-orange-50 text-orange-600 rounded-lg text-[8px] font-bold uppercase tracking-widest">Workshop</span>
+                                    {% else %}
+                                    <span class="px-2 py-1 bg-blue-50 text-blue-600 rounded-lg text-[8px] font-bold uppercase tracking-widest">Customer</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-8 py-6 text-right">
+                                <div class="flex justify-end gap-2">
+                                    {% if not user.is_staff %}
+                                    <form action="{% url 'admin_delete_user' user.id %}" method="POST" onsubmit="return confirm('Are you sure you want to permanently remove this user?')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-4 py-2 bg-red-50 text-red-500 rounded-xl text-[10px] font-bold hover:bg-red-100 transition-all">Remove</button>
+                                    </form>
+                                    {% else %}
+                                    <span class="px-4 py-2 text-slate-300 text-[10px] font-bold uppercase tracking-widest italic cursor-not-allowed">Locked</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Add User Modal -->
+            <dialog id="add_user_modal" class="modal">
+                <div class="modal-box rounded-[2.5rem] p-10 max-w-xl">
+                    <h3 class="font-bold text-2xl text-[#0A225F] mb-2 font-outfit">Community Onboarding</h3>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-8">Manually register a new platform participant</p>
+                    <form action="{% url 'admin_add_user' %}" method="POST" class="space-y-6">
+                        {% csrf_token %}
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="form-control">
+                                <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Username</span></label>
+                                <input type="text" name="username" class="input bg-gray-50 border-none rounded-xl" required />
+                            </div>
+                            <div class="form-control">
+                                <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Email</span></label>
+                                <input type="email" name="email" class="input bg-gray-50 border-none rounded-xl" required />
+                            </div>
+                        </div>
+                        <div class="form-control">
+                            <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Password</span></label>
+                            <input type="password" name="password" class="input bg-gray-50 border-none rounded-xl" required />
+                        </div>
+                        <div class="form-control">
+                            <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Identity Role</span></label>
+                            <select name="role" id="role_select" onchange="toggleWorkshopFields()" class="select bg-gray-50 border-none rounded-xl" required>
+                                <option value="Customer">Customer (Standard)</option>
+                                <option value="Workshop">Workshop (Partner)</option>
+                                <option value="Admin">Administrator (Staff)</option>
+                            </select>
+                        </div>
+                        
+                        <div id="workshop_fields" class="hidden space-y-6 animate-in fade-in slide-in-from-top-2">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Shop Name</span></label>
+                                    <input type="text" name="shop_name" class="input bg-gray-50 border-none rounded-xl" />
+                                </div>
+                                <div class="form-control">
+                                    <label class="label"><span class="label-text text-[10px] uppercase font-bold text-gray-400">Owner Name</span></label>
+                                    <input type="text" name="owner_name" class="input bg-gray-50 border-none rounded-xl" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-action">
+                            <button type="submit" class="btn bg-[#0A225F] text-white w-full rounded-xl h-14 hover:shadow-xl transition-all">Create Account</button>
+                        </div>
+                    </form>
+                </div>
+                <form method="dialog" class="modal-backdrop"><button>close</button></form>
+            </dialog>
+
+            <script>
+                const add_user_modal = document.getElementById('add_user_modal');
+                const workshop_fields = document.getElementById('workshop_fields');
+                const role_select = document.getElementById('role_select');
+
+                function toggleWorkshopFields() {
+                    if (role_select.value === 'Workshop') {
+                        workshop_fields.classList.remove('hidden');
+                    } else {
+                        workshop_fields.classList.add('hidden');
+                    }
+                }
+            </script>
+
+            <footer class="mt-20 pt-8 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] font-bold text-slate-300 uppercase tracking-widest text-center">
+                <p>User Identity System - v2.4.0-stable</p>
+                <p>&copy; CarFixer 2026</p>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

@@ -78,15 +78,20 @@ def workshop_dashboard(request):
             nearby_requests.append(req)
     
     # Dynamic Stats
-    active_jobs_count = ServiceRequest.objects.filter(assigned_workshop=profile, status='Accepted').count()
-    completed_jobs_count = ServiceRequest.objects.filter(assigned_workshop=profile, status='Completed').count()
-    total_rev = ServiceRequest.objects.filter(assigned_workshop=profile, status='Completed').aggregate(Sum('final_price'))['final_price__sum'] or 0
+    active_jobs = ServiceRequest.objects.filter(assigned_workshop=profile, status='Accepted').order_by('-created_at')
+    completed_jobs = ServiceRequest.objects.filter(assigned_workshop=profile, status='Completed').order_by('-created_at')
     
-    current_task = ServiceRequest.objects.filter(assigned_workshop=profile, status='Accepted').order_by('-created_at').first()
+    active_jobs_count = active_jobs.count()
+    completed_jobs_count = completed_jobs.count()
+    total_rev = completed_jobs.aggregate(Sum('final_price'))['final_price__sum'] or 0
+    
+    current_task = active_jobs.first()
     
     return render(request, 'frontend/workshop_dashboard.html', {
         'profile': profile, 
         'requests': nearby_requests, 
+        'active_jobs': active_jobs,
+        'completed_jobs': completed_jobs,
         'active_jobs_count': active_jobs_count, 
         'completed_jobs_count': completed_jobs_count, 
         'total_revenue': total_rev,
@@ -124,6 +129,7 @@ def accept_service_request(request, request_id):
     else:
         messages.error(request, "This job is no longer available.")
         return redirect('workshop_dashboard')
+
 
 @login_required
 def send_chat_message(request):
@@ -263,18 +269,34 @@ def post_service_request(request):
 
 def workshop_signup(request):
     if request.method == 'POST':
-        if User.objects.filter(email=request.POST.get('email')).exists(): messages.error(request, "Email exists!"); return redirect('workshop_login')
+        email = request.POST.get('email')
+        if User.objects.filter(email=email).exists():
+            messages.error(request, "Email already exists!"); return redirect('workshop_login')
         try:
-            user = User.objects.create_user(username=request.POST.get('email'), email=request.POST.get('email'), password=request.POST.get('password'))
-            WorkshopProfile.objects.create(user=user, shop_name=request.POST.get('shop_name'), owner_name=request.POST.get('owner_name'), cnic=request.POST.get('cnic'), license_number=request.POST.get('license_num'), phone=request.POST.get('phone'))
-            messages.success(request, "Registration successful!"); return redirect('workshop_login')
-        except Exception as e: messages.error(request, f"Error: {e}"); return redirect('workshop_login')
+            user = User.objects.create_user(username=email, email=email, password=request.POST.get('password'))
+            WorkshopProfile.objects.create(
+                user=user, 
+                shop_name=request.POST.get('shop_name'), 
+                owner_name=request.POST.get('owner_name'), 
+                cnic=request.POST.get('cnic'), 
+                license_number=request.POST.get('license_num'), 
+                phone=request.POST.get('phone'),
+                is_verified=False
+            )
+            messages.success(request, "Registration successful! Your account is pending administrator approval.")
+            return redirect('workshop_login')
+        except Exception as e:
+            messages.error(request, f"Error: {e}"); return redirect('workshop_login')
     return redirect('workshop_login')
 
 def workshop_login(request) :
     if request.method == 'POST':
         user = authenticate(request, username=request.POST.get('login_email'), password=request.POST.get('login_password'))
-        if user is not None and hasattr(user, 'workshop_profile'): login(request, user); return redirect('workshop_dashboard')
+        if user is not None and hasattr(user, 'workshop_profile'):
+            if not user.workshop_profile.is_verified:
+                messages.error(request, "Account Pending: Your registration is still under review by the CarFixer Admin.")
+                return redirect('workshop_login')
+            login(request, user); return redirect('workshop_dashboard')
         messages.error(request, "Invalid credentials!"); return redirect('workshop_login')
     return redirect('workshop_login')
 
@@ -283,9 +305,14 @@ def services_page(request): return render(request, 'frontend/services.html')
 def help_page(request): return render(request, 'frontend/help.html')
 @login_required(login_url='workshop_login')
 def workshop_jobs_page(request): 
-    if not hasattr(request.user, 'workshop_profile'): return redirect('workshop_login')
-    jobs = ServiceRequest.objects.filter(assigned_workshop=request.user.workshop_profile, status='Accepted').order_by('-created_at')
-    return render(request, 'frontend/workshop_jobs.html', {'jobs': jobs, 'profile': request.user.workshop_profile})
+    profile = request.user.workshop_profile
+    active_jobs = ServiceRequest.objects.filter(assigned_workshop=profile, status='Accepted').order_by('-created_at')
+    completed_jobs = ServiceRequest.objects.filter(assigned_workshop=profile, status='Completed').order_by('-created_at')
+    return render(request, 'frontend/workshop_jobs.html', {
+        'active_jobs': active_jobs, 
+        'completed_jobs': completed_jobs,
+        'profile': profile
+    })
 
 @login_required(login_url='workshop_login')
 def complete_job(request, request_id):
@@ -293,15 +320,16 @@ def complete_job(request, request_id):
         service_request = get_object_or_404(ServiceRequest, id=request_id, assigned_workshop=request.user.workshop_profile)
         final_price = request.POST.get('final_price')
         service_request.status = 'Completed'
-        service_request.final_price = final_price if final_price else 0
+        service_request.final_price = float(final_price) if final_price else 0
         service_request.save()
         
         Notification.objects.create(
             user=service_request.customer,
             message=f"Job Completed: {service_request.vehicle_name} has been marked as completed. Total: PKR {final_price}."
         )
-        messages.success(request, f"Job for {service_request.vehicle_name} marked as completed!")
-    return redirect('workshop_dashboard')
+        messages.success(request, f"Job for {service_request.vehicle_name} marked as completed.")
+        return redirect('workshop_jobs')
+    return redirect('workshop_jobs')
 
 @login_required(login_url='workshop_login')
 def earnings_page(request):
@@ -329,7 +357,7 @@ def admin_dashboard(request):
     # Stats
     active_requests = ServiceRequest.objects.exclude(status='Completed').count()
     total_users = User.objects.count()
-    active_workshops = WorkshopProfile.objects.count()
+    verified_workshops = WorkshopProfile.objects.filter(is_verified=True).count()
     
     # Monthly Revenue (Approved payments in current month)
     today = timezone.now()
@@ -356,7 +384,7 @@ def admin_dashboard(request):
     return render(request, 'frontend/admin_dashboard.html', {
         'active_requests': active_requests, 
         'total_users': total_users,
-        'active_workshops': active_workshops, 
+        'verified_workshops': verified_workshops,
         'monthly_revenue': monthly_revenue,
         'recent_activity': recent_activity,
         'chart_labels': labels,
@@ -368,7 +396,7 @@ def admin_dashboard(request):
 def export_pdf_report(request):
     active_requests = ServiceRequest.objects.exclude(status='Completed').count()
     total_users = User.objects.count()
-    active_workshops = WorkshopProfile.objects.count()
+    verified_workshops = WorkshopProfile.objects.filter(is_verified=True).count()
     revenue = ServiceRequest.objects.filter(payment_status='Approved').aggregate(Sum('final_price'))['final_price__sum'] or 0
     
     template_path = 'frontend/admin_dashboard.html' # Or a specific report template
@@ -470,3 +498,117 @@ def admin_delete_request(request, request_id):
         service_request.delete()
         messages.success(request, f"Service request for {vehicle} deleted successfully.")
     return redirect('admin_service_requests')
+
+@staff_member_required
+def admin_workshops(request):
+    all_workshops = WorkshopProfile.objects.all().order_by('-created_at')
+    pending = all_workshops.filter(is_verified=False)
+    active = all_workshops.filter(is_verified=True)
+    return render(request, 'frontend/admin_workshops.html', {'pending_workshops': pending, 'active_workshops': active})
+
+@staff_member_required
+def admin_approve_workshop(request, workshop_id):
+    workshop = get_object_or_404(WorkshopProfile, id=workshop_id)
+    workshop.is_verified = True
+    workshop.save()
+    
+    Notification.objects.create(
+        user=workshop.user,
+        message="Account Approved: Your workshop has been verified! You can now login and start bidding."
+    )
+    
+    messages.success(request, f"Workshop {workshop.shop_name} approved.")
+    return redirect('admin_workshops')
+
+@staff_member_required
+def admin_reject_workshop(request, workshop_id):
+    workshop = get_object_or_404(WorkshopProfile, id=workshop_id)
+    user = workshop.user
+    shop_name = workshop.shop_name
+    workshop.delete()
+    user.delete()
+    messages.success(request, f"Workshop {shop_name} rejected and removed.")
+    return redirect('admin_workshops')
+
+@staff_member_required
+def admin_add_workshop(request):
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        if User.objects.filter(email=email).exists():
+            messages.error(request, "User with this email already exists.")
+            return redirect('admin_workshops')
+            
+        user = User.objects.create_user(username=email, email=email, password='TemporaryPassword123')
+        WorkshopProfile.objects.create(
+            user=user,
+            shop_name=request.POST.get('shop_name'),
+            owner_name=request.POST.get('owner_name'),
+            phone=request.POST.get('phone'),
+            expertise=request.POST.get('expertise'),
+            is_verified=True
+        )
+        messages.success(request, f"Workshop {request.POST.get('shop_name')} added manually.")
+    return redirect('admin_workshops')
+@staff_member_required
+def admin_users(request):
+    search_query = request.GET.get('search', '')
+    users = User.objects.all().order_by('-date_joined')
+    
+    if search_query:
+        users = users.filter(
+            Q(username__icontains=search_query) | 
+            Q(email__icontains=search_query) |
+            Q(first_name__icontains=search_query) |
+            Q(last_name__icontains=search_query)
+        )
+        
+    return render(request, 'frontend/admin_users.html', {
+        'users': users,
+        'search_query': search_query
+    })
+
+@staff_member_required
+def admin_delete_user(request, user_id):
+    if request.method == 'POST':
+        target_user = get_object_or_404(User, id=user_id)
+        if not target_user.is_staff: # Prevent deleting admins
+            name = target_user.username
+            target_user.delete()
+            messages.success(request, f"User {name} has been removed.")
+        else:
+            messages.error(request, "Administrator accounts cannot be removed from this interface.")
+    return redirect('admin_users')
+@staff_member_required
+def admin_add_user(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        role = request.POST.get('role')
+        
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "Username already exists.")
+            return redirect('admin_users')
+            
+        new_user = User.objects.create_user(username=username, email=email, password=password)
+        
+        if role == 'Admin':
+            new_user.is_staff = True
+            new_user.save()
+            messages.success(request, f"Administrator {username} created.")
+        elif role == 'Workshop':
+            # Create basic profile
+            WorkshopProfile.objects.create(
+                user=new_user,
+                shop_name=request.POST.get('shop_name', f"{username}'s Shop"),
+                owner_name=request.POST.get('owner_name', username),
+                cnic=f"MANUAL-{new_user.id}", # Placeholder for manual add
+                license_number=f"LIC-{new_user.id}", # Placeholder
+                is_verified=True # Admin added workshops are verified by default
+            )
+            messages.success(request, f"Workshop owner {username} created.")
+        else: # Customer
+            UserProfile.objects.create(user=new_user)
+            messages.success(request, f"Customer {username} created.")
+            
+    return redirect('admin_users')

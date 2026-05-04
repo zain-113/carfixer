@@ -2,33 +2,43 @@
 {% load static %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 py-12 md:px-12 animate-fade-in">
+<div class="max-w-7xl mx-auto px-4 py-8 md:py-12 md:px-12 animate-fade-in">
     <!-- Header Section -->
-    <div class="text-center mb-16">
-        <h1 class="text-5xl md:text-7xl font-extrabold text-[#0A225F] mb-6 tracking-tight">The Precision Concierge</h1>
-        <p class="text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-            A unified ecosystem for on-demand vehicle maintenance in Pakistan. 
+    <div class="text-center mb-10 md:mb-16">
+        <h1 class="text-3xl sm:text-5xl md:text-7xl font-extrabold text-[#0A225F] mb-4 md:mb-6 tracking-tight leading-tight">On-Demand Vehicle Service System</h1>
+        <p class="text-base md:text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed px-4 md:px-0">
+            A unified ecosystem for on-demand vehicle maintenance in Pakistan.
             Redefining the standard of care for every car.
         </p>
     </div>
 
     <!-- Main Hero Cards -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
         <!-- Left Hero Card -->
-        <div id="car-slideshow-container" class="relative rounded-3xl overflow-hidden group shadow-2xl h-[500px] cursor-pointer">
+        <div id="car-slideshow-container"
+            class="relative rounded-3xl overflow-hidden group shadow-2xl h-[500px] cursor-pointer">
             <!-- Slideshow Images -->
-            <img id="slide-1" src="{% static 'frontend/img/hero_car.png' %}" alt="Blue Sports Car" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-100 z-10">
-            <img id="slide-2" src="{% static 'frontend/img/image_front.png' %}" alt="Car Front View" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 z-10">
-            <img id="slide-3" src="{% static 'frontend/img/image_interior.png' %}" alt="Car Interior" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 z-10">
-            
-            <div class="absolute inset-0 bg-gradient-to-t from-[#0A225F]/90 via-[#0A225F]/30 to-transparent p-10 flex flex-col justify-end z-20">
+            <img id="slide-1" src="{% static 'frontend/img/hero_car.png' %}" alt="Blue Sports Car"
+                class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-100 z-10">
+            <img id="slide-2" src="{% static 'frontend/img/image_front.png' %}" alt="Car Front View"
+                class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 z-10">
+            <img id="slide-3" src="{% static 'frontend/img/image_interior.png' %}" alt="Car Interior"
+                class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 opacity-0 z-10">
+
+            <div
+                class="absolute inset-0 bg-gradient-to-t from-[#0A225F]/90 via-[#0A225F]/30 to-transparent p-10 flex flex-col justify-end z-20">
                 <div class="mb-4">
-                    <span class="bg-[#10B981] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">Now Live in Lahore & Karachi</span>
+                    <span
+                        class="bg-[#10B981] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">Now
+                        Live in Lahore & Karachi</span>
                 </div>
-                <h2 class="text-4xl font-bold text-white mb-6 font-outfit">Your Reliable Vehicle Partner, On-Demand!</h2>
+                <h2 class="text-4xl font-bold text-white mb-6 font-outfit">Your Reliable Vehicle Partner, On-Demand!
+                </h2>
                 <div class="flex gap-4">
-                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary-custom border-none px-8">Book a Service</a>
-                    <a href="{% url 'workshop_login' %}" class="btn btn-ghost text-white border-white/30 hover:bg-white/10 px-8">Workshops</a>
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary-custom border-none px-8">Book a
+                        Service</a>
+                    <a href="{% url 'workshop_login' %}"
+                        class="btn btn-ghost text-white border-white/30 hover:bg-white/10 px-8">Workshops</a>
                 </div>
             </div>
             <!-- Progress indicators in bottom left -->
@@ -36,19 +46,31 @@
                 <div class="flex gap-8 text-white/70 text-[10px] font-bold uppercase tracking-widest">
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path
+                                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                         </div>
                         <span>1. Request</span>
                     </div>
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path
+                                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
                         </div>
                         <span>2. Bid</span>
                     </div>
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
                         </div>
                         <span>3. Repair</span>
                     </div>
@@ -63,13 +85,18 @@
                 <div>
                     <h3 class="text-xl font-bold text-[#0A225F] mb-6">Join as Customer</h3>
                     <div class="form-control mb-4">
-                        <label class="label"><span class="label-text uppercase text-[10px] font-bold text-gray-400 tracking-wider">Full Name</span></label>
-                        <input type="text" placeholder="Ahmed Khan" class="input input-ghost bg-gray-50 border-none rounded-xl focus:bg-white" />
+                        <label class="label"><span
+                                class="label-text uppercase text-[10px] font-bold text-gray-400 tracking-wider">Full
+                                Name</span></label>
+                        <input type="text" placeholder="Ahmed Khan"
+                            class="input input-ghost bg-gray-50 border-none rounded-xl focus:bg-white" />
                     </div>
                     <div id="landing-map" class="h-32 rounded-2xl mb-4 overflow-hidden relative">
                         <!-- Leaflet map container -->
-                        <div class="absolute inset-0 flex items-center justify-center bg-gray-100 z-10 pointer-events-none" id="map-overlay">
-                            <span class="text-[10px] font-bold text-[#0A225F] uppercase tracking-widest">Detecting Location...</span>
+                        <div class="absolute inset-0 flex items-center justify-center bg-gray-100 z-10 pointer-events-none"
+                            id="map-overlay">
+                            <span class="text-[10px] font-bold text-[#0A225F] uppercase tracking-widest">Detecting
+                                Location...</span>
                         </div>
                     </div>
                 </div>
@@ -81,27 +108,46 @@
                 <div>
                     <h3 class="text-xl font-bold text-[#0A225F] mb-6">Partner Workshop</h3>
                     <div class="form-control mb-4">
-                        <label class="label"><span class="label-text uppercase text-[10px] font-bold text-gray-400 tracking-wider">Workshop Name</span></label>
-                        <input type="text" placeholder="Precision Motors" class="input input-ghost bg-gray-50 border-none rounded-xl focus:bg-white" />
+                        <label class="label"><span
+                                class="label-text uppercase text-[10px] font-bold text-gray-400 tracking-wider">Workshop
+                                Name</span></label>
+                        <input type="text" placeholder="Precision Motors"
+                            class="input input-ghost bg-gray-50 border-none rounded-xl focus:bg-white" />
                     </div>
                     <div class="mb-6">
-                        <label class="label"><span class="label-text uppercase text-[10px] font-bold text-gray-400 tracking-wider">Expertise</span></label>
+                        <label class="label"><span
+                                class="label-text uppercase text-[10px] font-bold text-gray-400 tracking-wider">Expertise</span></label>
                         <div class="flex flex-wrap gap-2 mt-2">
-                             <span class="badge badge-success text-white badge-lg rounded-lg text-[10px]">Engine</span>
-                             <span class="badge bg-gray-100 border-none text-gray-400 badge-lg rounded-lg text-[10px]">Detailing</span>
-                             <span class="badge bg-gray-100 border-none text-gray-400 badge-lg rounded-lg text-[10px]">Brakes</span>
+                            <span class="badge badge-success text-white badge-lg rounded-lg text-[10px]">Engine</span>
+                            <span
+                                class="badge bg-gray-100 border-none text-gray-400 badge-lg rounded-lg text-[10px]">Detailing</span>
+                            <span
+                                class="badge bg-gray-100 border-none text-gray-400 badge-lg rounded-lg text-[10px]">Brakes</span>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-4 mb-6">
-                        <div class="aspect-square rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center cursor-pointer hover:border-[#10B981] transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        <div
+                            class="aspect-square rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center cursor-pointer hover:border-[#10B981] transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path
+                                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                         </div>
-                        <div class="aspect-square rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center cursor-pointer hover:border-[#10B981] transition-colors">
-                             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        <div
+                            class="aspect-square rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center cursor-pointer hover:border-[#10B981] transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path
+                                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                         </div>
                     </div>
                 </div>
-                <a href="{% url 'workshop_login' %}" class="btn btn-success text-white w-full rounded-xl">Register Garage</a>
+                <a href="{% url 'workshop_login' %}" class="btn btn-success text-white w-full rounded-xl">Register
+                    Garage</a>
             </div>
         </div>
     </div>
@@ -110,12 +156,12 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
         <!-- Dashboard Mockup (Customer Side) -->
         <div class="bg-white rounded-3xl p-8 border border-gray-50 shadow-xl">
-             <div class="flex justify-between items-center mb-8">
-                 <div>
+            <div class="flex justify-between items-center mb-8">
+                <div>
                     <span class="text-[10px] font-bold text-[#10B981] uppercase tracking-widest">Active Request</span>
                     <h4 class="text-xl font-bold text-[#0A225F]">Honda Civic Bumper Repair</h4>
-                 </div>
-                 <div class="avatar-group -space-x-4">
+                </div>
+                <div class="avatar-group -space-x-4">
                     <div class="avatar border-white w-8 h-8">
                         <img src="https://i.pravatar.cc/100?u=1" />
                     </div>
@@ -125,20 +171,26 @@
                     <div class="avatar placeholder border-white w-8 h-8">
                         <div class="bg-gray-100 text-[10px] text-gray-400">+12</div>
                     </div>
-                 </div>
-             </div>
-             
-             <!-- List items -->
-             <div class="space-y-4">
-                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border-l-[6px] border-[#10B981]">
+                </div>
+            </div>
+
+            <!-- List items -->
+            <div class="space-y-4">
+                <div
+                    class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border-l-[6px] border-[#10B981]">
                     <div class="flex items-center gap-4">
-                         <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
-                             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#10B981]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                         </div>
-                         <div>
+                        <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#10B981]" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path
+                                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <div>
                             <p class="font-bold text-[#0A225F]">Precision Motors</p>
                             <p class="text-[10px] text-gray-500">⭐ 4.9 · 2.4km away</p>
-                         </div>
+                        </div>
                     </div>
                     <div class="text-right">
                         <p class="font-bold text-[#0A225F]">PKR 12,500</p>
@@ -148,20 +200,24 @@
 
                 <div class="flex items-center justify-between p-4 bg-white/50 rounded-2xl">
                     <div class="flex items-center gap-4 opacity-70">
-                         <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
-                             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
-                         </div>
-                         <div>
+                        <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-400" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path
+                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                        </div>
+                        <div>
                             <p class="font-bold text-gray-700">Elite Auto Care</p>
                             <p class="text-[10px] text-gray-400">⭐ 4.7 · 5.1km away</p>
-                         </div>
+                        </div>
                     </div>
                     <div class="text-right opacity-70">
                         <p class="font-bold text-gray-700">PKR 10,200</p>
                         <button class="btn btn-xs btn-ghost bg-gray-100 rounded-lg px-4 mt-1">Accept Bid</button>
                     </div>
                 </div>
-             </div>
+            </div>
         </div>
 
         <!-- Workshop Side Stats -->
@@ -170,44 +226,56 @@
                 <div class="flex justify-between items-start mb-10">
                     <div>
                         <h4 class="text-2xl font-bold text-[#0A225F]">Precision Motors</h4>
-                        <span class="text-[10px] font-bold text-[#10B981] uppercase tracking-widest">Premium Partner</span>
+                        <span class="text-[10px] font-bold text-[#10B981] uppercase tracking-widest">Premium
+                            Partner</span>
                     </div>
                     <button class="btn btn-success btn-sm text-white rounded-lg px-4">New Quote</button>
                 </div>
-                
+
                 <div class="grid grid-cols-2 gap-4 mb-8">
                     <div class="bg-gray-50 p-6 rounded-2xl">
-                         <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">Active Jobs</span>
-                         <span class="text-3xl font-bold text-[#0A225F]">08</span>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">Active
+                            Jobs</span>
+                        <span class="text-3xl font-bold text-[#0A225F]">08</span>
                     </div>
                     <div class="bg-gray-50 p-6 rounded-2xl border-l-[6px] border-[#10B981]">
-                         <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">Monthly Earnings</span>
-                         <span class="text-3xl font-bold text-[#10B981]">PKR 142k</span>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2">Monthly
+                            Earnings</span>
+                        <span class="text-3xl font-bold text-[#10B981]">PKR 142k</span>
                     </div>
                 </div>
 
                 <div class="h-16 w-full opacity-30 mt-4">
-                     <!-- Minimal Chart SVG -->
-                     <svg viewBox="0 0 100 20" preserveAspectRatio="none" class="w-full h-full text-[#0A225F] fill-current">
+                    <!-- Minimal Chart SVG -->
+                    <svg viewBox="0 0 100 20" preserveAspectRatio="none"
+                        class="w-full h-full text-[#0A225F] fill-current">
                         <path d="M0 20 Q 10 15, 20 18 T 40 10 T 60 15 T 80 5 T 100 15 L 100 20 L 0 20 Z" />
-                     </svg>
+                    </svg>
                 </div>
             </div>
 
             <!-- Admin Control Mockup -->
-            <div onclick="window.location.href='{% url 'admin_dashboard' %}'" class="bg-[#2A3B8F] rounded-3xl p-8 shadow-xl text-white cursor-pointer hover:bg-[#1E2B6B] transition-all group">
+            <div onclick="window.location.href='{% url 'admin_dashboard' %}'"
+                class="bg-[#2A3B8F] rounded-3xl p-8 shadow-xl text-white cursor-pointer hover:bg-[#1E2B6B] transition-all group">
                 <div class="flex items-center gap-2 mb-6">
-                    <div class="w-6 h-6 rounded bg-[#10B981] flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                    <div
+                        class="w-6 h-6 rounded bg-[#10B981] flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path
+                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
                     </div>
                     <h4 class="text-lg font-bold">Admin Control</h4>
                 </div>
                 <div class="space-y-3">
                     <div class="bg-white/10 p-4 rounded-xl flex items-center justify-between transition-all">
                         <span class="text-sm font-medium">Access Control Center</span>
-                        <span class="badge badge-success text-[10px] text-white font-bold rounded-lg px-3">Authorized Only</span>
+                        <span class="badge badge-success text-[10px] text-white font-bold rounded-lg px-3">Authorized
+                            Only</span>
                     </div>
-                    <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest text-center mt-4">Click to open dashboard</p>
+                    <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest text-center mt-4">Click to
+                        open dashboard</p>
                 </div>
             </div>
         </div>
@@ -215,15 +283,18 @@
 </div>
 
 <div class="fixed bottom-8 right-8 z-[1000]">
-    <button class="btn btn-circle bg-[#0A225F] text-white border-none shadow-2xl hover:bg-[#1E40AF] hover:scale-110 transition-all">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+    <button
+        class="btn btn-circle bg-[#0A225F] text-white border-none shadow-2xl hover:bg-[#1E40AF] hover:scale-110 transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
     </button>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         // Initialize Leaflet map for landing page
         const map = L.map('landing-map', {
             zoomControl: false,

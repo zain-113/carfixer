@@ -36,6 +36,13 @@ urlpatterns = [
     path('control-center/approve-payment/<int:request_id>/', views.admin_approve_payment, name='admin_approve_payment'),
     path('control-center/assign-workshop/<int:request_id>/', views.admin_assign_workshop, name='admin_assign_workshop'),
     path('control-center/delete-request/<int:request_id>/', views.admin_delete_request, name='admin_delete_request'),
+    path('control-center/workshops/', views.admin_workshops, name='admin_workshops'),
+    path('control-center/workshops/approve/<int:workshop_id>/', views.admin_approve_workshop, name='admin_approve_workshop'),
+    path('control-center/workshops/reject/<int:workshop_id>/', views.admin_reject_workshop, name='admin_reject_workshop'),
+    path('control-center/workshops/add-manual/', views.admin_add_workshop, name='admin_add_workshop'),
+    path('control-center/users/', views.admin_users, name='admin_users'),
+    path('control-center/users/add/', views.admin_add_user, name='admin_add_user'),
+    path('control-center/users/delete/<int:user_id>/', views.admin_delete_user, name='admin_delete_user'),
     path('control-center/export-pdf/', views.export_pdf_report, name='export_pdf_report'),
     path('control-center/export-report/', views.export_system_report, name='export_system_report'),
 ]
